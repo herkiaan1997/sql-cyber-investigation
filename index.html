@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="dark light" name="color-scheme"/>
+<title>Operation: Silent Ledger | SQL Cyber Investigation</title>
+<link href="investigation-v258-study.css" rel="stylesheet"/>
+<script defer="" src="investigation-v258-study.js"></script>
+</head>
+<body>
+<header class="topbar">
+<div class="topbar-left"><a class="back" href="/sql-games/"><span data-ui-source="← Game hub">← Game hub</span></a><a class="brand" href="/sql-games/"><span aria-hidden="true" class="brand-mark">⌬</span> SQL CYBER INVESTIGATION</a></div>
+<div class="topbar-actions"><button aria-label="Switch theme" class="toolbar-btn" id="themeToggle" type="button">☀</button></div>
+</header>
+<div class="operation">
+<div>
+<p class="eyebrow"><span data-ui-source="INCIDENT RESPONSE UNIT · FIELD TERMINAL">INCIDENT RESPONSE UNIT · FIELD TERMINAL</span></p>
+<h1><span data-ui-source="Operation: Silent Ledger">Operation: Silent Ledger</span></h1>
+</div>
+</div>
+
+<main class="workspace">
+<aside aria-label="Investigation brief" class="left">
+<section class="panel stats" id="step00" tabindex="-1">
+<div class="progress-heading"><h2 class="section-label"><span class="section-number">00</span> <span data-ui-source="PROGRESS">PROGRESS</span></h2><span class="mission-counter"><span data-ui-source="Mission">Mission</span> <strong id="missionNumber">01 / 10</strong></span><button type="button" class="panel-disclosure" data-panel="step00" data-panel-label="PROGRESS" aria-controls="step00Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+<div class="panel-content" id="step00Body">
+<div id="progress" class="mission-scale" role="group" aria-label="Missions completed"></div>
+<div class="progress-legend"><span class="legend-done" data-ui-source="Completed">Completed</span><span class="legend-current" data-ui-source="Current">Current</span><span class="legend-pending" data-ui-source="Not completed">Not completed</span></div>
+</div>
+</section>
+<section class="panel brief" id="step01" tabindex="-1">
+<div class="panel-head brief-heading"><p class="section-label"><span class="section-number">01</span> <span data-ui-source="MISSION BRIEF">MISSION BRIEF</span></p><button type="button" class="panel-disclosure" data-panel="step01" data-panel-label="MISSION BRIEF" aria-controls="step01Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+<div class="panel-content" id="step01Body">
+<div class="brief-card mission-notice">
+<p class="mission-tag" id="missionTag">INCOMING BRIEF</p>
+</div>
+<div class="brief-card story-card">
+<h2 id="missionTitle">Connecting to dispatch…</h2>
+<p id="story">Opening the incident database.</p>
+<p class="speaker"><strong>MAYA CHEN</strong> <span data-ui-source="· Incident commander">· Incident commander</span></p>
+</div>
+<div class="brief-card objective">
+<h3><span data-ui-source="Your assignment">Your assignment</span></h3>
+<p id="objective">Loading…</p>
+</div>
+<div class="brief-card explanation">
+<h3><span data-ui-source="Why it matters">Why it matters</span></h3>
+<p id="why"></p>
+</div>
+</div>
+</section>
+
+</aside>
+<aside aria-label="SQL assistance" class="right">
+<details class="panel reference help" id="step011">
+<summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04</span> <span data-ui-source="FIELD SUPPORT">FIELD SUPPORT</span></span><span class="guide-title" data-ui-source="Need a lead?">Need a lead?</span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
+<p class="muted small"><span data-ui-source="Hints help you understand the next step.">Hints help you understand the next step.</span></p>
+<p class="muted small reading-tip" data-ui-source="Read the message, find the clues, choose the table and filters, then check the result.">Read the message, find the clues, choose the table and filters, then check the result.</p>
+<button class="wide" disabled="" id="hintBtn">Reveal hint</button>
+<div class="hint" hidden="" id="hintText"></div>
+<button class="subtle wide" hidden="" id="solutionBtn">Show worked example</button>
+<div hidden="" id="solution">
+<pre id="solutionText"></pre>
+<button class="wide" id="useExample"><span data-ui-source="Copy to editor">Copy to editor</span></button>
+</div>
+</details>
+<details class="panel reference" id="guidePanel">
+<summary class="guide-toggle" id="step012"><span><span class="section-label"><span class="section-number">04.1</span> <span data-ui-source="QUICK REFERENCE">QUICK REFERENCE</span></span><span class="guide-title"><span data-ui-source="SQL Field Guide">SQL Field Guide</span></span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
+<p class="muted small"><span data-ui-source="Choose a command to see an example. Highlighted entries are useful for this mission.">Choose a command to see an example. Highlighted entries are useful for this mission.</span></p>
+<div id="guide"></div>
+<p class="tip"><span data-ui-source="Text values use single quotes:">Text values use single quotes:</span> <code>'active'</code><span data-ui-source=". Numbers do not:">. Numbers do not:</span> <code>0</code><span data-ui-source=". End a statement with">. End a statement with</span> <code>;</code>.</p>
+</details>
+<details class="panel reference notebook" id="notebookPanel">
+<summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04.2</span> <span data-ui-source="NOTEBOOK">NOTEBOOK</span></span><span class="guide-title" data-ui-source="Investigator notes">Investigator notes</span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
+<p class="muted small" data-ui-source="Keep names, IDs, clues and SQL ideas here. Notes stay in this browser.">Keep names, IDs, clues and SQL ideas here. Notes stay in this browser.</p>
+<label class="sr-only" for="notebookText" data-ui-source="Investigator notes">Investigator notes</label>
+<textarea id="notebookText" maxlength="20000" spellcheck="true"></textarea>
+<div class="notebook-meta"><span id="notesStatus" role="status" data-ui-source="Saved locally">Saved locally</span><span id="notesCount">0 / 20000</span></div>
+<button type="button" class="wide" id="clearNotes" data-ui-source="Clear notes">Clear notes</button>
+</details>
+<details class="panel reference casebook" id="journalPanel">
+<summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04.3</span> <span data-ui-source="CASE JOURNAL">CASE JOURNAL</span></span><span class="guide-title"><span data-ui-source="Case journal">Case journal</span> <span id="journalCount">0/10</span></span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
+<ol id="journal"></ol>
+<button class="subtle restart" id="restartBtn"><span data-ui-source="↻ Restart investigation">↻ Restart investigation</span></button>
+</details>
+</aside>
+<section aria-label="SQL investigation workspace" class="center">
+<section class="panel editor" id="step02" tabindex="-1">
+<div class="panel-head">
+<div>
+<p class="section-label"><span class="section-number">02</span> <span data-ui-source="WORKSPACE">WORKSPACE</span></p>
+<h2><span data-ui-source="SQL Query Editor">SQL Query Editor</span></h2>
+</div>
+<div class="editor-header-actions"><div class="run-controls"><div class="run-buttons"><button class="primary" disabled="" id="runBtn"><span data-ui-source="▶ RUN SQL">▶ RUN SQL</span></button><button class="primary" type="button" disabled id="nextBtn">Next mission</button></div><span class="shortcut">Ctrl / ⌘ + Enter</span></div><button type="button" class="panel-disclosure" data-panel="step02" data-panel-label="WORKSPACE" aria-controls="step02Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+</div>
+<div class="panel-content" id="step02Body">
+<label class="sr-only" for="query"><span data-ui-source="SQL query">SQL query</span></label>
+<div class="editor-shell">
+<pre aria-hidden="true" id="queryHighlight"><span class="tok-comment">-- Example: SELECT * FROM employees;</span></pre>
+<textarea autocapitalize="off" autocomplete="off" data-gramm="false" data-gramm_editor="false" id="query" maxlength="10000" placeholder="-- Example: SELECT * FROM employees;" spellcheck="false"></textarea>
+</div>
+<div class="editor-meta"><span><span data-ui-source="SQLite · local training database">SQLite · local training database</span></span><span><span data-ui-source="One SQL statement at a time">One SQL statement at a time</span></span></div>
+<p aria-live="polite" class="message notice" id="message" role="status">Connecting to the training database…</p>
+<button hidden="" id="reconnectBtn"><span data-ui-source="Reconnect database">Reconnect database</span></button>
+</div>
+</section>
+<section class="panel output" id="step021" tabindex="-1">
+<div class="panel-head">
+<div>
+<p class="section-label"><span class="section-number">02.1</span> <span data-ui-source="EVIDENCE OUTPUT">EVIDENCE OUTPUT</span></p>
+<h2><span data-ui-source="Query Results">Query Results</span></h2>
+</div>
+<div class="panel-header-end"><span class="chip" id="rowCount">No query yet</span><button type="button" class="panel-disclosure" data-panel="step021" data-panel-label="EVIDENCE OUTPUT" aria-controls="step021Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+</div>
+<div class="panel-content" id="step021Body">
+<div class="table-wrap" id="results">
+<p class="empty">Run a query to uncover evidence. Results and feedback appear here.</p>
+</div>
+</div>
+</section>
+<section class="panel database is-collapsed" id="step03" tabindex="-1">
+<div class="panel-head">
+<div>
+<p class="section-label"><span class="section-number">03</span> <span data-ui-source="EVIDENCE DATABASE">EVIDENCE DATABASE</span></p>
+<h2><span data-ui-source="Database Tables">Database Tables</span></h2>
+</div>
+<div class="panel-header-end"><span class="chip"><span data-ui-source="6 tables">6 tables</span></span><button type="button" class="panel-disclosure" data-panel="step03" data-panel-label="EVIDENCE DATABASE" aria-controls="step03Body" aria-expanded="false" aria-label="Toggle panel"></button></div>
+</div>
+<div class="panel-content" id="step03Body" hidden>
+<p class="muted small" data-ui-source="Read-only investigation: use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.">Read-only investigation: use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.</p><p class="muted small"><span data-ui-source="Inspect the records and column names before writing your query.">Inspect the records and column names before writing your query.</span></p>
+<div class="schema-toolbar">
+<div aria-label="Database tables" class="tabs" id="tables"></div>
+<div class="schema-switch"><span class="schema-separator" aria-hidden="true"></span><button type="button" id="schemaToggle" aria-controls="schemaGraph schemaTableContent" aria-pressed="false" data-ui-source="Graph View">Graph View</button></div>
+</div>
+<div id="schemaTableContent">
+<p class="schema" id="schema"></p>
+<p class="muted small" id="tableDescription"></p>
+<details class="column-guide" id="columnGuidePanel" hidden>
+<summary><span data-ui-source="Column guide">Column guide</span></summary>
+<p class="muted small" data-ui-source="Use these column names in SQL. Read the explanations to understand the values.">Use these column names in SQL. Read the explanations to understand the values.</p>
+<div class="column-guide-rows" id="columnGuideRows"></div>
+</details>
+<div class="table-wrap" id="preview"></div>
+</div>
+<section id="schemaGraph" hidden aria-labelledby="schemaGraphTitle">
+<div class="schema-head"><div><h3 id="schemaGraphTitle" data-ui-source="Database relationships">Database relationships</h3><span class="muted small" id="schemaGraphMission"></span></div>
+<div class="schema-controls"><button type="button" id="schemaZoomOut" aria-label="Zoom out" title="Zoom out">−</button><span id="schemaZoomValue">100%</span><button type="button" id="schemaZoomIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="schemaReset" data-ui-source="Reset view">Reset view</button></div></div>
+<div class="schema-legend"><span><i class="schema-swatch" aria-hidden="true"></i><b data-ui-source="Relevant to this mission">Relevant to this mission</b></span><span><i class="schema-line-key" aria-hidden="true"></i><span data-ui-source="FK: declared foreign key">FK: declared foreign key</span></span><span><i class="schema-line-key logical" aria-hidden="true"></i><span data-ui-source="REF: logical relationship">REF: logical relationship</span></span><span data-ui-source="PK: primary key">PK: primary key</span></div>
+<div id="schemaViewport" tabindex="0" role="region" aria-label="Database relationship diagram"><svg id="schemaSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="group" aria-labelledby="schemaGraphTitle"></svg></div>
+<p class="schema-help" data-ui-source="Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.">Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.</p>
+</section>
+</div>
+</section>
+</section>
+</main>
+<footer>SQL Cyber Investigation · VIKK · TAK26 · 2026 <span><span data-ui-source="Fictional training data. SQL runs in your browser, not on the VPS. Progress is saved on this browser.">Fictional training data. SQL runs in your browser, not on the VPS. Progress is saved on this browser.</span></span></footer>
+<dialog id="solutionConfirm" aria-labelledby="solutionConfirmTitle" aria-describedby="solutionConfirmText">
+<form method="dialog">
+<h2 id="solutionConfirmTitle" data-ui-source="Warning">Warning</h2>
+<p id="solutionConfirmText" data-ui-source="Show the worked answer? Try solving it yourself first.">Show the worked answer? Try solving it yourself first.</p>
+<div class="confirm-actions"><button class="confirm-yes" value="yes" data-ui-source="Show answer">Show answer</button><button class="confirm-no" value="cancel" autofocus data-ui-source="Cancel">Cancel</button></div>
+</form>
+</dialog>
+<dialog id="accusationDialog" class="case-dialog" aria-labelledby="accusationTitle">
+<form id="accusationForm">
+<p class="final-kicker" data-ui-source="FINAL ACCUSATION">FINAL ACCUSATION</p>
+<h2 id="accusationTitle" data-ui-source="Who sabotaged Northstar Labs?">Who sabotaged Northstar Labs?</h2>
+<p data-ui-source="Enter the full name of the employee behind the verified sabotage. Review your evidence and notes if you are unsure.">Enter the full name of the employee behind the verified sabotage. Review your evidence and notes if you are unsure.</p>
+<label for="accusedName" data-ui-source="First and last name">First and last name</label>
+<input id="accusedName" maxlength="100" required autocomplete="off" spellcheck="false" autofocus>
+<p id="accusationFeedback" role="status" hidden></p>
+<div class="confirm-actions"><button type="submit" class="confirm-yes" data-ui-source="Submit accusation">Submit accusation</button><button type="button" id="reviewEvidence" data-ui-source="Review evidence">Review evidence</button></div>
+</form>
+</dialog>
+<dialog id="verdictDialog" class="case-dialog" aria-labelledby="verdictTitle">
+<p class="final-kicker" data-ui-source="CASE CLOSED · 07:00">CASE CLOSED · 07:00</p>
+<h2 id="verdictTitle" data-ui-source="Correct! Case solved.">Correct! Case solved.</h2>
+<div class="verdict-name"><span data-ui-source="The saboteur">The saboteur</span><strong id="verdictName"></strong></div>
+<p id="verdictStory"></p>
+<p class="verdict-score" data-ui-source="All ten missions completed.">All ten missions completed.</p>
+<button type="button" class="wide" id="closeVerdict" data-ui-source="Close report">Close report</button>
+</dialog>
+</body>
+</html>
