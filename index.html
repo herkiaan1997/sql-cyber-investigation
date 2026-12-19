@@ -5,21 +5,21 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="dark light" name="color-scheme"/>
-<title>Operation: Silent Ledger | SQL Cyber Investigation</title>
-<link href="investigation-v258-study.css" rel="stylesheet"/>
-<script defer="" src="investigation-v258-study.js"></script>
+<title>Operation: Blackout Protocol | SQL Cyber Investigation</title>
+<link href="investigation-v258-study.css?v=guide-brackets1" rel="stylesheet"/>
+<script defer src="blackout-effects.js?v=sound-five1"></script>
+<script defer="" src="investigation-v258-study.js?v=immersive1"></script>
 <link href="sql-autocomplete.css" rel="stylesheet"/>
 <script defer src="sql-autocomplete.js"></script>
 </head>
 <body>
 <header class="topbar">
 <div class="topbar-left"><a class="back" href="/sql-games/"><span data-ui-source="← Game hub">← Game hub</span></a><a class="brand" href="/sql-games/"><span aria-hidden="true" class="brand-mark">⌬</span> SQL CYBER INVESTIGATION</a></div>
-<div class="topbar-actions"><button aria-label="Switch theme" class="toolbar-btn" id="themeToggle" type="button">☀</button></div>
+<div class="topbar-actions"><div class="sound-controls"><button aria-label="Sound effects" aria-pressed="true" class="toolbar-btn sound-toggle" id="soundToggle" type="button" title="Mute sound (70%)"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><g class="sound-waves"><path d="M15 9a4 4 0 0 1 0 6M18 5a9 9 0 0 1 0 14"/></g><g class="sound-cross"><path d="m16 9 5 6m0-6-5 6"/></g></svg></button><label class="sr-only" for="soundVolume">Sound volume</label><input id="soundVolume" type="range" min="0" max="100" step="1" value="70" aria-valuetext="70 percent"><output id="soundVolumeValue" for="soundVolume">70%</output></div><button aria-label="Switch theme" class="toolbar-btn" id="themeToggle" type="button">☀</button></div>
 </header>
 <div class="operation">
 <div>
-<p class="eyebrow"><span data-ui-source="INCIDENT RESPONSE UNIT · FIELD TERMINAL">INCIDENT RESPONSE UNIT · FIELD TERMINAL</span></p>
-<h1><span data-ui-source="Operation: Silent Ledger">Operation: Silent Ledger</span></h1>
+<h1><span data-ui-source="Operation: Blackout Protocol">Operation: Blackout Protocol</span></h1>
 </div>
 </div>
 
@@ -38,18 +38,27 @@
 <div class="brief-card mission-notice">
 <p class="mission-tag" id="missionTag">INCOMING BRIEF</p>
 </div>
-<div class="brief-card story-card">
+<div class="brief-card story-card" id="missionStoryCard">
+<p class="speaker"><strong>MAYA CHEN:</strong> <span class="speaker-name">COMPANY OWNER</span></p>
+<div class="panel-head brief-card-heading">
 <h2 id="missionTitle">Connecting to dispatch…</h2>
-<p id="story">Opening the incident database.</p>
-<p class="speaker"><strong>MAYA CHEN</strong> <span data-ui-source="· Incident commander">· Incident commander</span></p>
+<button type="button" class="panel-disclosure" data-panel="missionStoryCard" data-panel-label="Mission story" aria-controls="missionStoryCardBody" aria-expanded="true" aria-label="Collapse panel: Mission story"></button>
 </div>
-<div class="brief-card objective">
+<div id="missionStoryCardBody"><p id="story">Opening the incident database.</p></div>
+</div>
+<div class="brief-card objective" id="missionAssignmentCard">
+<div class="panel-head brief-card-heading">
 <h3><span data-ui-source="Your assignment">Your assignment</span></h3>
-<p id="objective">Loading…</p>
+<button type="button" class="panel-disclosure" data-panel="missionAssignmentCard" data-panel-label="Your assignment" aria-controls="missionAssignmentCardBody" aria-expanded="true" aria-label="Collapse panel: Your assignment"></button>
 </div>
-<div class="brief-card explanation">
+<div id="missionAssignmentCardBody"><p id="objective">Loading…</p></div>
+</div>
+<div class="brief-card explanation is-collapsed" id="missionWhyCard">
+<div class="panel-head brief-card-heading">
 <h3><span data-ui-source="Why it matters">Why it matters</span></h3>
-<p id="why"></p>
+<button type="button" class="panel-disclosure" data-panel="missionWhyCard" data-panel-label="Why it matters" aria-controls="missionWhyCardBody" aria-expanded="false" aria-label="Expand panel: Why it matters"></button>
+</div>
+<div id="missionWhyCardBody" hidden><p id="why"></p></div>
 </div>
 </div>
 </section>
@@ -82,11 +91,13 @@
 <div class="notebook-meta"><span id="notesStatus" role="status" data-ui-source="Saved locally">Saved locally</span><span id="notesCount">0 / 20000</span></div>
 <button type="button" class="wide" id="clearNotes" data-ui-source="Clear notes">Clear notes</button>
 </details>
-<details class="panel reference casebook" id="journalPanel">
+<section class="panel reference casebook" id="journalCard" aria-label="Case journal">
+<details id="journalPanel">
 <summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04.3</span> <span data-ui-source="CASE JOURNAL">CASE JOURNAL</span></span><span class="guide-title"><span data-ui-source="Case journal">Case journal</span> <span id="journalCount">0/10</span></span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
 <ol id="journal"></ol>
-<button class="subtle restart" id="restartBtn"><span data-ui-source="↻ Restart investigation">↻ Restart investigation</span></button>
 </details>
+<div class="journal-actions"><button type="button" class="subtle restart wide" id="restartBtn"><span data-ui-source="↻ Restart investigation">↻ Restart investigation</span></button></div>
+</section>
 </aside>
 <section aria-label="SQL investigation workspace" class="center">
 <section class="panel editor" id="step02" tabindex="-1">
@@ -95,7 +106,7 @@
 <p class="section-label"><span class="section-number">02</span> <span data-ui-source="WORKSPACE">WORKSPACE</span></p>
 <h2><span data-ui-source="SQL Query Editor">SQL Query Editor</span></h2>
 </div>
-<div class="editor-header-actions"><div class="run-controls"><div class="run-buttons"><button class="primary" disabled="" id="runBtn"><span data-ui-source="▶ RUN SQL">▶ RUN SQL</span></button><button class="primary" type="button" disabled id="nextBtn">Next mission</button></div><span class="shortcut">Ctrl / ⌘ + Enter</span></div><button type="button" class="panel-disclosure" data-panel="step02" data-panel-label="WORKSPACE" aria-controls="step02Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+<div class="editor-header-actions"><div class="run-controls"><div class="run-buttons"><button class="primary" disabled="" id="runBtn"><span class="run-label" data-ui-source="▶ RUN SQL">▶ RUN SQL</span><span class="running-label"><span class="run-spinner" aria-hidden="true"></span>Running…</span></button><button class="primary" type="button" disabled id="nextBtn">Next mission</button></div><span class="shortcut">Ctrl / ⌘ + Enter</span></div><button type="button" class="panel-disclosure" data-panel="step02" data-panel-label="WORKSPACE" aria-controls="step02Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
 </div>
 <div class="panel-content" id="step02Body">
 <label class="sr-only" for="query"><span data-ui-source="SQL query">SQL query</span></label>
@@ -108,7 +119,6 @@
   <span class="sql-suggestion-help">↑ ↓ Select · Enter / Tab Accept · Esc Dismiss</span>
 </div>
 <span id="sqlSuggestionStatus" class="sr-only" aria-live="polite"></span>
-<div class="editor-meta"><span><span data-ui-source="SQLite · local training database">SQLite · local training database</span></span><span><span data-ui-source="One SQL statement at a time">One SQL statement at a time</span></span></div>
 <p aria-live="polite" class="message notice" id="message" role="status">Connecting to the training database…</p>
 <button hidden="" id="reconnectBtn"><span data-ui-source="Reconnect database">Reconnect database</span></button>
 </div>
@@ -133,17 +143,22 @@
 <p class="section-label"><span class="section-number">03</span> <span data-ui-source="EVIDENCE DATABASE">EVIDENCE DATABASE</span></p>
 <h2><span data-ui-source="Database Tables">Database Tables</span></h2>
 </div>
-<div class="panel-header-end"><span class="chip"><span data-ui-source="6 tables">6 tables</span></span><button type="button" class="panel-disclosure" data-panel="step03" data-panel-label="EVIDENCE DATABASE" aria-controls="step03Body" aria-expanded="false" aria-label="Toggle panel"></button></div>
+<div class="panel-header-end"><span class="chip" id="tableUnlockCount" role="status">0 / 6 unlocked</span><button type="button" class="panel-disclosure" data-panel="step03" data-panel-label="EVIDENCE DATABASE" aria-controls="step03Body" aria-expanded="false" aria-label="Toggle panel"></button></div>
 </div>
 <div class="panel-content" id="step03Body" hidden>
-<p class="muted small" data-ui-source="Read-only investigation: use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.">Read-only investigation: use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.</p><p class="muted small"><span data-ui-source="Inspect the records and column names before writing your query.">Inspect the records and column names before writing your query.</span></p>
+<p class="muted small database-intro"><strong>Read-only investigation:</strong> use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.</p><p class="muted small"><span data-ui-source="Inspect the records and column names before writing your query.">Inspect the records and column names before writing your query.</span></p>
 <div class="schema-toolbar">
 <div aria-label="Database tables" class="tabs" id="tables"></div>
 <div class="schema-switch"><span class="schema-separator" aria-hidden="true"></span><button type="button" id="schemaToggle" aria-controls="schemaGraph schemaTableContent" aria-pressed="false" data-ui-source="Graph View">Graph View</button></div>
 </div>
 <div id="schemaTableContent">
+<div class="table-context">
+<p id="tableDescription"></p>
+<div class="table-signature">
+<span class="table-signature-label">SQL columns</span>
 <p class="schema" id="schema"></p>
-<p class="muted small" id="tableDescription"></p>
+</div>
+</div>
 <details class="column-guide" id="columnGuidePanel" hidden>
 <summary><span data-ui-source="Column guide">Column guide</span></summary>
 <p class="muted small" data-ui-source="Use these column names in SQL. Read the explanations to understand the values.">Use these column names in SQL. Read the explanations to understand the values.</p>
@@ -152,22 +167,36 @@
 <div class="table-wrap" id="preview"></div>
 </div>
 <section id="schemaGraph" hidden aria-labelledby="schemaGraphTitle">
-<div class="schema-head"><div><h3 id="schemaGraphTitle" data-ui-source="Database relationships">Database relationships</h3><span class="muted small" id="schemaGraphMission"></span></div>
+<div class="schema-overview">
+<div class="schema-head"><div class="schema-heading"><h3 id="schemaGraphTitle" data-ui-source="Database relationships">Database relationships</h3><span class="muted small" id="schemaGraphMission"></span></div>
 <div class="schema-controls"><button type="button" id="schemaZoomOut" aria-label="Zoom out" title="Zoom out">−</button><span id="schemaZoomValue">100%</span><button type="button" id="schemaZoomIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="schemaReset" data-ui-source="Reset view">Reset view</button></div></div>
-<div class="schema-legend"><span><i class="schema-swatch" aria-hidden="true"></i><b data-ui-source="Relevant to this mission">Relevant to this mission</b></span><span><i class="schema-line-key" aria-hidden="true"></i><span data-ui-source="FK: declared foreign key">FK: declared foreign key</span></span><span><i class="schema-line-key logical" aria-hidden="true"></i><span data-ui-source="REF: logical relationship">REF: logical relationship</span></span><span data-ui-source="PK: primary key">PK: primary key</span></div>
+<div class="schema-legend" aria-label="Relationship legend">
+<span><i class="schema-swatch" aria-hidden="true"></i><span class="legend-copy"><strong>Relevant</strong> to this mission</span></span>
+<span><i class="schema-line-key" aria-hidden="true"></i><span class="legend-copy"><strong>FK:</strong> declared foreign key</span></span>
+<span><i class="schema-line-key logical" aria-hidden="true"></i><span class="legend-copy"><strong>REF:</strong> logical relationship</span></span>
+<span><span class="legend-copy"><strong>PK:</strong> primary key</span></span>
+</div>
+</div>
 <div id="schemaViewport" tabindex="0" role="region" aria-label="Database relationship diagram"><svg id="schemaSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="group" aria-labelledby="schemaGraphTitle"></svg></div>
-<p class="schema-help" data-ui-source="Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.">Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.</p>
+<p class="schema-help" data-ui-source="Drag the background to pan; use the mouse wheel or + and − to zoom. Drag table headers or use arrow keys to move tables. Click a table button to view its records.">Drag the background to pan; use the mouse wheel or + and − to zoom. Drag table headers or use arrow keys to move tables. Click a table button to view its records.</p>
 </section>
 </div>
 </section>
 </section>
 </main>
-<footer>SQL Cyber Investigation · VIKK · TAK26 · 2026 <span><span data-ui-source="Fictional training data. SQL runs in your browser, not on the VPS. Progress is saved on this browser.">Fictional training data. SQL runs in your browser, not on the VPS. Progress is saved on this browser.</span></span></footer>
+<footer>SQL Cyber Investigation · VIKK · TAK26 · 2026</footer>
 <dialog id="solutionConfirm" aria-labelledby="solutionConfirmTitle" aria-describedby="solutionConfirmText">
 <form method="dialog">
 <h2 id="solutionConfirmTitle" data-ui-source="Warning">Warning</h2>
 <p id="solutionConfirmText" data-ui-source="Show the worked answer? Try solving it yourself first.">Show the worked answer? Try solving it yourself first.</p>
 <div class="confirm-actions"><button class="confirm-yes" value="yes" data-ui-source="Show answer">Show answer</button><button class="confirm-no" value="cancel" autofocus data-ui-source="Cancel">Cancel</button></div>
+</form>
+</dialog>
+<dialog id="restartConfirm" aria-labelledby="restartConfirmTitle" aria-describedby="restartConfirmText">
+<form method="dialog">
+<h2 id="restartConfirmTitle" data-ui-source="Warning">Warning</h2>
+<p id="restartConfirmText" data-ui-source="Do you want to restart the investigation? All mission progress and investigator notes will be deleted. You will start again from Mission 01.">Do you want to restart the investigation? All mission progress and investigator notes will be deleted. You will start again from Mission 01.</p>
+<div class="confirm-actions"><button class="confirm-yes" value="yes" data-ui-source="Restart">Restart</button><button class="confirm-no" value="cancel" autofocus data-ui-source="Cancel">Cancel</button></div>
 </form>
 </dialog>
 <dialog id="accusationDialog" class="case-dialog" aria-labelledby="accusationTitle">
