@@ -1,0 +1,78 @@
+# Changelog
+
+All notable changes to SQL Cyber Investigation are documented here.
+
+This file distinguishes the development work completed before the GitHub repository was created from work carried out in GitHub. Earlier versions are recorded from the project's saved release files and conversation history; they are not historical GitHub commits. Exact release dates are not assigned where they have not been independently established.
+
+## Unreleased — V3.0 school edition (planned)
+
+- Add the remaining ten mandatory SQL features to the normal game path: DISTINCT, OR, ORDER BY, LIMIT, COUNT, SUM, GROUP BY, INSERT, UPDATE and DELETE.
+- Expand the investigation with damage assessment and system recovery; allow player decisions to affect the simulated game state while preserving original evidence.
+- Add SQL autocomplete with context-aware suggestions where practical.
+- Update the README's coverage table, add screenshots from a real playthrough and revise the learning guide after testing.
+
+## 2026-12-19 — GitHub repository foundation
+
+- Created the new repository for the TAK26 assignment; first commit contains only AGENTS.md (commit 9e035c8).
+- Established issue-based development with acceptance criteria, duplicate checking, isolated branches, owner approval and one squash commit per approved issue.
+- Issue #1: initial project README and documented development history.
+- Existing V2.5.8 remains the deployed-game starting point; no new game release is claimed by this documentation change.
+
+## Prior development (before GitHub)
+
+### V2.5.8 — English learning edition
+- Removed the Estonian/English language switches; the game interface and evidence descriptions use English only.
+- Preserved the six-table, 232-row dataset, ten missions, notes and progress behavior.
+- Clarified English learning text and consistent SQL literals.
+- Prepared a 41-page Estonian learning/teacher guide with exact English game text, ten reference queries, ten alternative queries, results, troubleshooting and the SQL field guide.
+
+### V2.5.7 — Gold workspace controls
+- Improved the active and disabled command buttons using a coherent gold color palette.
+- Preserved red SQL error feedback and green successful result feedback.
+
+### V2.5.6 — Collapsible panels
+- Made the main panels collapsible so players can focus on the investigation.
+- Set the evidence database to collapsed by default; aligned support panels and workspace controls.
+
+### V2.5.5 — Interface revision
+- Reorganized the support panel, SQL field guide, investigator notebook and case journal.
+- Removed the visible scoring system; added a segmented mission progress indicator.
+- Improved visual distinction between guidance, error and success feedback.
+
+### V2.5.4 — Step-by-step progression
+- Balanced JOIN difficulty and introduced increasingly complex query patterns.
+- Made aliases optional and guidance more gradual.
+- Ensured the final SQL result remains visible and the final accusation is submitted explicitly.
+
+### V2.5.3 — Language-aware evidence display
+- Removed mixed bilingual descriptions from the player's selected language view to make clue reading clearer.
+
+### V2.5.2 — Learning-oriented mission wording
+- Clarified what to read, which evidence to look for and how to reason from previous results.
+- Improved hints and reference examples for beginner SQL learners.
+
+### V2.5.1 — Retained query results
+- Kept the previous query and result visible when advancing to the next mission, until another successful execution produces a new result.
+- Helped learners maintain a chain of evidence across tasks.
+
+### V2.5.0 — Expanded training case
+- Increased the number of employees and supporting evidence.
+- Built a more substantial investigation requiring progressive SQL and reading skills rather than guessing among a few people.
+
+### V2.4.9 — Mission brief
+- Separated emergency notices, narrative, assignments and explanations.
+- Improved readability of mission text and speaker attribution.
+
+### V2.4.8 — Graph View
+- Added a schema relationship diagram alongside Table View.
+- Displayed table relationships, keys and mission-relevant tables.
+
+### V2.4.7 — Final accusation and notebook
+- Added explicit final answer submission and case closure.
+- Added the investigator's notebook for notes, IDs and evidence.
+
+### V2.4.6 — Insider investigation
+- Refined the story to distinguish the account used from the independently verified operator.
+
+### V2.4.5 and earlier
+- Built the original browser-based SQL investigation and iterated on loading, evidence tables, mission progression, language, layout and error handling.
