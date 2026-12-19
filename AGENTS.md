@@ -2,7 +2,7 @@
 
 ## 1. Projekti eesmärk ja põhimõtted
 
-- TAK26 õppeprojekt: originaalne SQL Cyber Investigation (Operation: Silent Ledger).
+- TAK26 õppeprojekt: originaalne SQL Cyber Investigation (Operation: Blackout Protocol).
 - Mängija kirjutab SQL-i ise; tulemusi ja andmebaasi muutusi kontrollitakse päris SQLite'i andmete põhjal.
 - HTML, CSS, JavaScript ja brauseris töötav SQL.js/SQLite. Tõendusandmed on fiktiivsed. Muutuvad mänguandmed hoitakse tõenditest eraldi.
 - Säilita olemasolev toimiv versioon, ingliskeelne mäng ja algajasõbralik õppeprotsess. Ära muuda ülesandega mitteseotud faile.

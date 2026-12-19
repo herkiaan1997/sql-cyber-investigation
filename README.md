@@ -2,19 +2,19 @@
 
 **Operation: Blackout Protocol** — VIKK / TAK26 SQL learning project
 
-[Play the game on herkiaan.com](https://herkiaan.com/sql-games/sql-cyber-investigation/)
+[Public game on herkiaan.com](https://herkiaan.com/sql-games/sql-cyber-investigation/)
 
 ## Project status
 
-**Current source version: V3.0.0 - Blackout Protocol**
+**Current source version: V3.1.0 test candidate - Blackout Protocol**
 
 An English-language SQL learning game developed for VIKK / TAK26.
 
-V3.0.0 introduces a redesigned interface, progressive evidence access, improved database navigation, SQL autocomplete, animations and an adjustable sound system.
+V3.1 preserves the V3.0 interface, graph, autocomplete and sound system, and extends the investigation to 15 missions. The previous stable GitHub release is V3.0.0; this package has not been published or deployed.
 
-The original 10 missions and read-only SQLite evidence database remain intact.
+The original 232 source evidence rows remain protected. The seventh table, case_evidence, is a separate working register that can be changed in designated missions.
 
-The school requirements are not yet fully met. The normal mission path covers 8 of the 18 mandatory SQL features.
+The reference solutions now cover all 18 mandatory SQL features. The full browser playthrough and final submission evidence still need verification.
 
 See [CHANGELOG.md](CHANGELOG.md) for the development history.
 
@@ -25,9 +25,19 @@ An incident at the fictional Northstar Labs has disrupted its payment system. As
 
 The goal is to learn how SQL and reading comprehension work together, rather than memorizing queries or guessing a name. The findings form a chain: staff IDs, incident reports, login records, access permissions, interviews and independently verified audit records.
 
-## How to play (V3.0.0)
+## Run locally
 
-1. Open the live game in a web browser.
+Extract all files to one directory. Start a local HTTP server from that directory:
+
+```powershell
+python -m http.server 8766 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8766/ in a browser. No extra SQL runtime download is required. Stop the server with Ctrl+C. This test candidate uses its own browser progress and notes.
+
+## How to play (V3.1 test candidate)
+
+1. Open the local test game in a web browser.
 2. Read **MISSION BRIEF** and **Your assignment**.
 3. Open **EVIDENCE DATABASE** and inspect table names, columns and meanings. **Graph View** shows primary and foreign key relationships; **Table View** shows records.
 4. Type one SQL statement into **SQL Query Editor**, then select **RUN SQL** (or Ctrl/Cmd + Enter).
@@ -37,7 +47,7 @@ The goal is to learn how SQL and reading comprehension work together, rather tha
 8. Complete the final evidence query and submit the full name using **Submit answer**.
 9. Use **CASE JOURNAL - Restart investigation** to reset all progress, unlocked tables and investigator notes.
 
-The current game contains ten missions, six evidence tables, 232 fictional records and 24 reference topics. SQL is executed in the player's browser. The current version protects evidence against writes. Incorrect results and SQL errors receive feedback; equivalent correct result sets are accepted.
+The current game contains 15 missions and seven tables: six original evidence tables with 232 fictional source records, plus the separate working register. SQL runs in the browser. Source evidence is protected; only the required register changes are accepted in missions 12–14. Incorrect results and SQL errors receive feedback; equivalent correct result sets or resulting states are accepted. The fictional story runs from 06:00 to 07:15 without a real-time deadline.
 
 ## Technology
 
@@ -50,38 +60,62 @@ The current game contains ten missions, six evidence tables, 232 fictional recor
 | Nginx / VPS | Hosting the game on the author's own domain |
 | Git / GitHub | Source control, issues, working branches and documentation |
 
-**Database system:** SQLite via SQL.js/WebAssembly. SQLite version: **3.45.2**, verified on 19 December 2026 by executing `SELECT sqlite_version();` against the imported WebAssembly runtime. SQL.js uses the MIT license (see [LICENSE-sql.js](LICENSE-sql.js)). The exact SQL.js package version remains unverified.
+**Database system:** SQLite via SQL.js/WebAssembly. SQLite version: **3.45.2**, verified on 19 December 2026 by executing `SELECT sqlite_version();` against the imported WebAssembly runtime. SQL.js uses the MIT license (see [LICENSE-sqljs.txt](LICENSE-sqljs.txt)). The exact SQL.js package version remains unverified.
 
 Player SQL is not sent to the VPS's MariaDB database. Evidence is fictional, and progress and notes are stored locally in the browser.
 
 ## Mandatory SQL features — completion matrix
 
-The table reflects the actual V3.0.0 mission path, not just commands mentioned in the reference guide. The planned missions are not implemented yet.
+The following table maps all 18 mandatory features to their reference solutions. The game checks actual query results or database state rather than requiring identical SQL text, so equivalent alternatives can be accepted.
 
-| # | Required feature | Current/planned use |
+| # | Required feature | Mission reference |
 | ---: | --- | --- |
-| 1 | SELECT | Existing: missions 01–10 |
-| 2 | FROM | Existing: missions 01–10 |
-| 3 | DISTINCT | Not yet required by the normal mission path |
-| 4 | WHERE | Existing: mission 02, exact incident title |
-| 5 | Comparisons | Existing: mission 02, equality |
-| 6 | AND | Existing: mission 04, IP and successful login |
-| 7 | OR | Not yet required by the normal mission path |
-| 8 | IN | Existing: mission 05, account ID shortlist |
-| 9 | LIKE | Existing: mission 03, keyword in report descriptions |
-| 10 | ORDER BY | Not yet required by the normal mission path |
-| 11 | LIMIT | Not yet required by the normal mission path |
-| 12 | INNER JOIN | Existing: mission 06, employee and login records (`JOIN` is an inner join in SQLite) |
-| 13 | COUNT | Not yet required by the normal mission path |
-| 14 | SUM | Not yet required by the normal mission path |
-| 15 | GROUP BY | Not yet required by the normal mission path |
-| 16 | INSERT | Not yet required by the normal mission path |
-| 17 | UPDATE | Not yet required by the normal mission path |
-| 18 | DELETE | Not yet required by the normal mission path |
+| 1 | SELECT | 01 – employee register |
+| 2 | FROM | 01 – choose the source table |
+| 3 | DISTINCT | 05 – unique network addresses |
+| 4 | WHERE | 02 – match incident title |
+| 5 | Comparisons | 02 – equality |
+| 6 | AND | 04 – IP and successful login |
+| 7 | OR | 05 – either account ID |
+| 8 | IN | 06 – shortlist of account holders |
+| 9 | LIKE | 03 – report descriptions |
+| 10 | ORDER BY | 11 – newest confirmed events first |
+| 11 | LIMIT | 11 – three newest events |
+| 12 | INNER JOIN | 07 – connect names and login records; SQLite JOIN |
+| 13 | COUNT | 08 – login attempt counts |
+| 14 | SUM | 08 – successful login totals |
+| 15 | GROUP BY | 08 – one group per account |
+| 16 | INSERT | 12 – register critical evidence |
+| 17 | UPDATE | 13 – confirm the registered evidence |
+| 18 | DELETE | 14 – discard the unverified draft |
 
-Current mandatory feature coverage: **8 of 18** on the normal V3.0.0 mission path. The remaining ten features are not part of this release.
+**Reference solution coverage: 18 of 18.** The player-facing tasks and accepted result/state checks support all 15 missions. A real browser playthrough is still required for final submission.
 
-## V3.0.0 improvements
+## Evidence table unlocks
+
+| Mission | Table |
+| ---: | --- |
+| 01 | employees |
+| 02 | incidents |
+| 04 | logins |
+| 09 | access_rights |
+| 10 | interviews |
+| 11 | audit_events |
+| 12 | case_evidence |
+
+## Source files
+
+- `index.html` — game interface
+- `investigation.css` — layout and styling
+- `investigation.js` — game UI and mission controller
+- `investigation-worker.js` — mission data, SQLite worker and validation
+- `blackout-effects.js` — animations and sounds
+- `sql-autocomplete.js` / `sql-autocomplete.css` — editor assistance
+- `sql-wasm.js` / `sql-wasm.wasm` — bundled database runtime
+- `LICENSE-sqljs.txt` — unchanged SQL.js license and notices
+- `*-tests.cjs` — five automated test suites
+
+## Interface improvements retained from V3.0
 
 - Gradient light and dark themes with animated transitions.
 - Improved table readability and themed row highlighting.
@@ -100,7 +134,7 @@ Current mandatory feature coverage: **8 of 18** on the normal V3.0.0 mission pat
 
 Read [AGENTS.md](AGENTS.md) before making changes. Use issues with acceptance criteria, check for duplicates, develop on separate branches, review and approve work before merging one commit to main, then push, close the issue and delete its branch. Do not rewrite or invent the historical development record.
 
-The complete playable release, screenshots and updated learning guide will be added as their related tasks are completed.
+The self-contained V3.1 test package is ready for local testing. The confirmed V3.1 GitHub release, actual playthrough screenshots and live deployment remain separate tasks.
 
 ## Automated testing
 
@@ -112,9 +146,10 @@ Run the following commands with Node.js:
     node effects-tests.cjs
     node study-tests.cjs
 
-All five test suites passed for the V3.0.0 release candidate.
+All five test suites passed for the renamed V3.1 test candidate.
 
-- All 10 original missions: PASS
+- All 15 missions and all 18 reference SQL techniques: PASS
+- Register INSERT, UPDATE, DELETE and state restoration: PASS
 - Alternative SQL queries: PASS
 - Incorrect results rejected: PASS
 - Database integrity and progressive unlocking: PASS
@@ -123,4 +158,4 @@ All five test suites passed for the V3.0.0 release candidate.
 - Sound selection and volume controls: PASS
 - SQL autocomplete: PASS
 
-Graph and interface tests use a simulated DOM. Full browser playthrough evidence remains a separate task.
+Graph and interface tests use a simulated DOM. The SQLite tests execute actual SQL in the bundled WebAssembly runtime. Full real-browser playthrough evidence remains a separate task.

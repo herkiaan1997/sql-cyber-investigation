@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, 'investigation-v258-study.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, 'investigation.js'), 'utf8');
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 assert.match(html, /Operation: Blackout Protocol/);
 assert.doesNotMatch(html, /INCIDENT RESPONSE UNIT · FIELD TERMINAL|<span>SQLite<\/span>/);
 assert.match(html, /id="tableUnlockCount"/);
-assert.match(html, /<strong>Read-only investigation:<\/strong>/);
+assert.match(html, /<strong>Evidence database:<\/strong>/);
 assert.match(html, /<strong>FK:<\/strong>/);
 assert.match(html, /<strong>REF:<\/strong>/);
 assert.match(html, /<strong>PK:<\/strong>/);
@@ -84,7 +84,7 @@ const meanings = {
   employees: ['Employee register:'], logins: ['Login history:', 'success:', 'successful', 'failed'],
   access_rights: ['Access permissions:', 'approved:', 'approved', 'unapproved'],
   incidents: ['Incident register:'], audit_events: ['Independent audit:', 'actual operator', 'account used', 'verified:', 'confirmed', 'unconfirmed'],
-  interviews: ['Witness statements:']
+  interviews: ['Witness statements:'], case_evidence: ['Working evidence register:','status:','unverified lead','registered','accepted']
 };
 for (const [table, description] of Object.entries(descriptions)) {
   const el = $('tableDescription');
@@ -165,7 +165,7 @@ const tabHost=new Element('tables');
 const tabCtx=vm.createContext({
   $:id=>{assert.equal(id,'tables');return tabHost;},
   document:{createElement:()=>({setAttribute(k,v){this[k]=v;}})},
-  descriptions:Object.fromEntries(['employees','logins','access_rights','incidents','audit_events','interviews'].map(n=>[n,'description'])),
+  descriptions:Object.fromEntries(['employees','logins','access_rights','incidents','audit_events','interviews','case_evidence'].map(n=>[n,'description'])),
   tables:{employees:{}},
   selected:'employees',
   schemaGraph:{setOpen(){},isOpen:()=>false},
@@ -174,9 +174,9 @@ const tabCtx=vm.createContext({
 });
 vm.runInContext(src.slice(src.indexOf('function showTables()'),src.indexOf('function showGuide()'))+'\nthis.show=showTables;',tabCtx);
 tabCtx.show();
-assert.equal(tabHost.children.length,6);
-assert.equal(tabHost.children.filter(b=>b.disabled).length,5);
-assert.equal(tabCtx.tableUnlockCount,'1 / 6 unlocked');
+assert.equal(tabHost.children.length,7);
+assert.equal(tabHost.children.filter(b=>b.disabled).length,6);
+assert.equal(tabCtx.tableUnlockCount,'1 / 7 unlocked');
 const lockedTab=tabHost.children.find(b=>b.textContent==='audit_events');
 assert.equal(lockedTab.disabled,true);
 assert.equal(lockedTab.onclick,undefined);
@@ -186,7 +186,7 @@ const unlockedTab=tabHost.children.find(b=>b.textContent==='incidents');
 assert.equal(unlockedTab.disabled,false);
 unlockedTab.onclick();
 assert.equal(tabCtx.selected,'incidents');
-assert.equal(tabCtx.tableUnlockCount,'2 / 6 unlocked');
+assert.equal(tabCtx.tableUnlockCount,'2 / 7 unlocked');
 tabCtx.tables={employees:{}};
 tabCtx.show();
 assert.equal(tabCtx.selected,'employees');

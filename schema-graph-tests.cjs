@@ -26,7 +26,7 @@ const camera=()=>svg.attrs.viewBox.split(' ').map(Number);
 svg.getBoundingClientRect=()=>({left:1,top:1,width:parseFloat(svg.style.width)||0,height:parseFloat(svg.style.height)||0,right:1+(parseFloat(svg.style.width)||0),bottom:1+(parseFloat(svg.style.height)||0)});
 svg.getScreenCTM=()=>({inverse:()=>({})});
 svg.createSVGPoint=()=>({x:0,y:0,matrixTransform(){const r=svg.getBoundingClientRect(),[x,y,w,h]=camera();return {x:x+(this.x-r.left)*w/r.width,y:y+(this.y-r.top)*h/r.height};}});
-const source=fs.readFileSync(require('node:path').join(__dirname,'investigation-v258-study.js'),'utf8');
+const source=fs.readFileSync(require('node:path').join(__dirname,'investigation.js'),'utf8');
 const graph=source.slice(source.indexOf('const schemaGraph = (() => {'),source.indexOf('\ninitializeInterface();'));
 const ctx=vm.createContext({$,document:{createElementNS:(_,tag)=>new Element(tag)},window:{addEventListener(){}},localize:s=>s,text:(id,s)=>{$(id).textContent=s;},solved:false,level:2,verdictAccepted:false,selected:'employees',tables:Object.fromEntries(['employees','logins','access_rights','incidents','audit_events','interviews'].map(n=>[n,{}]))});
 vm.runInContext(graph+'\nthis.graph=schemaGraph;',ctx);
@@ -83,7 +83,7 @@ assert.equal($('schemaZoomValue').textContent,'75%');checkFull();
 $('schemaReset').onclick();assert.equal($('schemaZoomValue').textContent,'100%');
 const reset=camera();
 assert.ok(Math.abs(reset[0]+reset[2]/2-480)<.001);
-assert.ok(Math.abs(reset[1]+reset[3]/2-320)<.001);
+assert.ok(Math.abs(reset[1]+reset[3]/2-339)<.001);
 view.emit('keydown',{target:view,key:'ArrowRight'});assert.notDeepEqual(camera(),reset);
 checkFull();
 // At 75%, dragging into the newly visible space must not hit the old limits.
@@ -117,16 +117,16 @@ console.log('PASS: full canvas grid, pan at 75/100/150%, unrestricted table move
 // Lock state comes from the actual worker's currently exposed tables.
 ctx.tables={employees:{}};ctx.level=0;ctx.graph.refresh();
 const graphNodes=svg.children[3].children;
-assert.equal(graphNodes.filter(n=>n.classList.contains('locked')).length,5);
-assert.equal(svg.children[2].children.filter(e=>e.style.display==='none').length,7);
+assert.equal(graphNodes.filter(n=>n.classList.contains('locked')).length,6);
+assert.equal(svg.children[2].children.filter(e=>e.style.display==='none').length,8);
 for(const node of graphNodes){
  const rowLayer=node.children.find(c=>c.attrs.class==='schema-node-rows');
  assert.equal(rowLayer.style.display,node.classList.contains('locked')?'none':'');
 }
 ctx.tables={employees:{},incidents:{},logins:{}};ctx.level=3;ctx.graph.refresh();
-assert.equal(graphNodes.filter(n=>n.classList.contains('locked')).length,3);
+assert.equal(graphNodes.filter(n=>n.classList.contains('locked')).length,4);
 assert.equal(svg.children[2].children.filter(e=>e.style.display!=='none').length,1);
-ctx.tables={employees:{},logins:{},access_rights:{},incidents:{},audit_events:{},interviews:{}};ctx.level=8;ctx.graph.refresh();
+ctx.tables={employees:{},logins:{},access_rights:{},incidents:{},audit_events:{},interviews:{},case_evidence:{}};ctx.level=11;ctx.graph.refresh();
 assert.equal(graphNodes.filter(n=>n.classList.contains('locked')).length,0);
-assert.equal(svg.children[2].children.filter(e=>e.style.display!=='none').length,7);
+assert.equal(svg.children[2].children.filter(e=>e.style.display!=='none').length,8);
 console.log('PASS: graph locks hide columns and relationships until the matching tables are available');

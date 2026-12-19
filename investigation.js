@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const storageKey = 'sql-cyber-investigation-inside-job-study-v2-level';
+const storageKey = 'sql-cyber-investigation-inside-job-study-v31-test-level';
 const verdictKey = storageKey + '-verdict-v247';
 const notesKey = storageKey + '-notes';
 let verdictAccepted = false;
@@ -8,8 +8,8 @@ let level = 0, worker = null, timer = null, mission = null, tables = {}, selecte
 
 try {
   const n = Number(localStorage.getItem(storageKey));
-  if (Number.isInteger(n) && n >= 0 && n <= 10) level = n;
-  verdictAccepted = level === 10 && localStorage.getItem(verdictKey) === 'yes';
+  if (Number.isInteger(n) && n >= 0 && n <= 15) level = n;
+  verdictAccepted = level === 15 && localStorage.getItem(verdictKey) === 'yes';
 } catch (e) {}
 
 const descriptions = {
@@ -18,9 +18,11 @@ const descriptions = {
   "access_rights": "Access permissions: who has which permission. approved: 1 = approved, 0 = unapproved.",
   "incidents": "Incident register: find reports by title or description and keep the case ID.",
   "audit_events": "Independent audit: actor_id = actual operator, account_id = account used; verified: 1 = confirmed, 0 = unconfirmed.",
+  "case_evidence": "Working evidence register: this is the only table you may change during designated missions. status: draft = unverified lead, pending = registered, confirmed = accepted.",
   "interviews": "Witness statements: employee_id identifies the witness; incident_id identifies the case. Read the statement for clues."
 };
 const columnGuide = {
+  "case_evidence": [["id","Unique working register entry ID."],["audit_event_id","Links to the original audit_events.id."],["status","draft = unverified lead; pending = registered; confirmed = accepted."]],
   "employees": [
     [
       "id",
@@ -248,6 +250,16 @@ const guides = [
     "SELECT COUNT(*) FROM employees;"
   ],
   [
+    "SUM",
+    "Add numeric values; a sum of 0/1 flags counts successful events.",
+    "SELECT SUM(success) FROM logins;"
+  ],
+  [
+    "LIMIT",
+    "Return at most the requested number of rows after sorting.",
+    "SELECT * FROM logins ORDER BY event_time DESC LIMIT 3;"
+  ],
+  [
     "GROUP BY",
     "Create one result group per value.",
     "SELECT department, COUNT(*)\nFROM employees GROUP BY department;"
@@ -259,18 +271,18 @@ const guides = [
   ],
   [
     "UPDATE / SET",
-    "CRUD theory only: change existing rows; disabled in this read-only case.",
-    "UPDATE employees SET status = 'blocked' WHERE id = 1;"
+    "Change a selected working register row during an UPDATE mission.",
+    "UPDATE case_evidence SET status = 'confirmed' WHERE id = 99;"
   ],
   [
     "INSERT / VALUES",
-    "CRUD theory only: create a row; disabled in this read-only case.",
-    "INSERT INTO employees (id,name,department,status) VALUES (99,'Example','IT','active');"
+    "Add a new working register row during an INSERT mission.",
+    "INSERT INTO case_evidence (id,audit_event_id,status) VALUES (99,1,'pending');"
   ],
   [
     "DELETE FROM",
-    "CRUD theory only: remove selected rows; disabled in this read-only case.",
-    "DELETE FROM employees WHERE id = 99;"
+    "Remove selected working register rows during a DELETE mission.",
+    "DELETE FROM case_evidence WHERE id = 99;"
   ]
 ];
 
@@ -282,9 +294,9 @@ const keywordSet = new Set([
 const functionSet = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
 const identifierSet = new Set([
   'employees', 'logins', 'access_rights', 'incidents', 'employee_id', 'event_time',
-  'audit_events', 'interviews', 'incident_id', 'statement', 'description', 'actor_id', 'account_id', 'verified', 'severity', 'action', 'culprit_id', 'approved', 'department', 'status', 'success', 'name', 'ip', 'title', 'id'
+  'audit_events', 'interviews', 'case_evidence', 'audit_event_id', 'incident_id', 'statement', 'description', 'actor_id', 'account_id', 'verified', 'severity', 'action', 'culprit_id', 'approved', 'department', 'status', 'success', 'name', 'ip', 'title', 'id'
 ]);
-const tokenPattern = /--.*$|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|\b(?:ORDER\s+BY|GROUP\s+BY|INSERT\s+INTO|DELETE\s+FROM|SELECT|FROM|WHERE|AND|OR|DISTINCT|ASC|DESC|JOIN|ON|LIKE|IN|UPDATE|SET|DELETE|INSERT|VALUES|AS|WITH|LIMIT|COUNT|SUM|AVG|MIN|MAX)\b|\b(?:employees|logins|access_rights|incidents|audit_events|interviews|incident_id|statement|description|actor_id|account_id|verified|severity|action|culprit_id|employee_id|event_time|approved|department|status|success|name|ip|title|id)\b|\b\d+\b|[=(),.*;]/gim;
+const tokenPattern = /--.*$|\/\*[\s\S]*?\*\/|'(?:''|[^'])*'|\b(?:ORDER\s+BY|GROUP\s+BY|INSERT\s+INTO|DELETE\s+FROM|SELECT|FROM|WHERE|AND|OR|DISTINCT|ASC|DESC|JOIN|ON|LIKE|IN|UPDATE|SET|DELETE|INSERT|VALUES|AS|WITH|LIMIT|COUNT|SUM|AVG|MIN|MAX)\b|\b(?:employees|logins|access_rights|incidents|audit_events|interviews|case_evidence|audit_event_id|incident_id|statement|description|actor_id|account_id|verified|severity|action|culprit_id|employee_id|event_time|approved|department|status|success|name|ip|title|id)\b|\b\d+\b|[=(),.*;]/gim;
 
 
 function preference(key, fallback) { try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; } }
@@ -363,25 +375,25 @@ function applyTheme() {
 
 function text(id, value) { setUi($(id), value); }
 function message(value, kind = '') { text('message', value); $('message').className = 'message ' + kind; }
-function setBusy(value) { if (!value) globalThis.BlackoutEffects?.running(false); busy = value; $('runBtn').disabled = value || solved || level === 10; $('query').readOnly = value || solved || level === 10; }
+function setBusy(value) { if (!value) globalThis.BlackoutEffects?.running(false); busy = value; $('runBtn').disabled = value || solved || level === 15; $('query').readOnly = value || solved || level === 15; }
 function stopWorker() { clearTimeout(timer); if (worker) { worker.terminate(); worker = null; } }
 function save() { try { localStorage.setItem(storageKey, String(level)); localStorage.setItem(verdictKey, verdictAccepted ? 'yes' : 'no'); } catch (e) {} }
 
 function renderProgress() {
-  const current = Math.min(solved ? Math.max(0,level-1) : level,9);
-  const completed = level === 10 && !verdictAccepted ? 9 : level;
+  const current = Math.min(solved ? Math.max(0,level-1) : level,14);
+  const completed = level === 15 && !verdictAccepted ? 14 : level;
   const wrap = $('progress');
   // Reuse nodes so keyboard focus is retained.
-  if (wrap.children.length !== 10) {
+  if (wrap.children.length !== 15) {
     wrap.replaceChildren();
-    for (let i=0;i<10;i++) {
+    for (let i=0;i<15;i++) {
       const segment=document.createElement('span');
       segment.tabIndex=0;
       segment.setAttribute('role','img');
       wrap.append(segment);
     }
   }
-  for (let i=0;i<10;i++) {
+  for (let i=0;i<15;i++) {
     const segment=wrap.children[i];
     const state=i<completed?'done':i===current?'current':'pending';
     const label=localize('Mission')+' '+String(i+1).padStart(2,'0')+' — '+localize(state==='done'?'Completed':state==='current'?'Current':'Not completed');
@@ -395,14 +407,14 @@ function renderProgress() {
 function setNext(ready) {
   const next=$('nextBtn');
   next.disabled=!ready;
-  text('nextBtn', level===10 ? (verdictAccepted?'View final report':'Submit answer') : (level===9&&!solved?'Submit answer':'Next mission'));
+  text('nextBtn', level===15 ? (verdictAccepted?'View final report':'Submit answer') : ('Next mission'));
 }
 
 function stats() {
-  text('missionNumber', String(Math.min(solved ? level : level + 1, 10)).padStart(2, '0') + ' / 10');
-  const credited = level === 10 && !verdictAccepted ? 9 : level;
+  text('missionNumber', String(Math.min(solved ? level : level + 1, 15)).padStart(2, '0') + ' / 15');
+  const credited = level === 15 && !verdictAccepted ? 14 : level;
   renderProgress();
-  text('journalCount', credited + '/10');
+  text('journalCount', credited + '/15');
   schemaGraph.refresh();
 }
 
@@ -530,7 +542,7 @@ function showTables() {
 function showGuide() {
   const g = $('guide');
   g.replaceChildren();
-  const groups = {'SELECT':'01 · Reading data','WHERE':'02 · Filtering data','JOIN / ON':'03 · Joining tables','DISTINCT':'04 · Extra reading tools','UPDATE / SET':'05 · CRUD theory (read-only case)'};
+  const groups = {'SELECT':'01 · Reading data','WHERE':'02 · Filtering data','JOIN / ON':'03 · Joining tables','DISTINCT':'04 · Extra reading tools','UPDATE / SET':'05 · Evidence register (write missions)'};
   for (const [word, meaning, example] of guides) {
     if (groups[word]) {
       const heading = document.createElement('h3');
@@ -556,7 +568,7 @@ function showGuide() {
       catch (_) { const range=document.createRange(); range.selectNodeContents(p); const selection=window.getSelection(); if(selection){selection.removeAllRanges();selection.addRange(range);} setUi(copy,'Press Ctrl+C to copy'); }
     };
     d.append(copy);
-    if (level < 10 && mission?.guide.includes(word)) {
+    if (level < 15 && mission?.guide.includes(word)) {
       d.classList.add('active');
       const marker = document.createElement('span');
       marker.className = 'guide-relevant';
@@ -569,7 +581,7 @@ function showGuide() {
 
 function journal(titles) {
   $('journal').replaceChildren();
-  const credited = level === 10 && !verdictAccepted ? 9 : level;
+  const credited = level === 15 && !verdictAccepted ? 14 : level;
   titles.forEach((title, index) => {
     const li = document.createElement('li');
     setUi(li, (index < credited ? '✓ ' : index === credited ? '→ ' : '') + title);
@@ -587,8 +599,8 @@ function resetBriefCards() {
 function renderMission() {
   resetBriefCards();
   stats();
-  if (level === 10 && !verdictAccepted) {
-    text('missionTag', '07:00 · FINAL REPORT');
+  if (level === 15 && !verdictAccepted) {
+    text('missionTag', '07:15 · FINAL REPORT');
     text('missionTitle', 'Final accusation pending');
     text('story', '“Your SQL report is ready. Now tell me who was actually behind the sabotage. Give me the full name; do not accuse somebody merely because their account was used.”');
     text('objective', 'Submit the saboteur’s full name to close the case.');
@@ -602,12 +614,12 @@ function renderMission() {
     else message('SQL report ready. Submit your final accusation.', 'attention');
     return;
   }
-  if (level === 10) {
-    text('missionTag', 'CASE CLOSED · 07:00');
+  if (level === 15) {
+    text('missionTag', 'CASE CLOSED · 07:15');
     text('missionTitle', 'Investigation complete');
     text('story', "“The board reviewed your evidence. Adrian Mets used Kevin Kask’s account to conceal an unauthorized payment and attempted to erase the audit. The independent badge and terminal records proved his responsibility; he admitted it during the investigation. HR dismissed him after review. Kevin was cleared, the recovery team restored the system, and you earned a bonus and promotion to senior incident analyst.”");
-    text('objective', 'All ten missions completed.');
-    text('why', 'You identified the real insider, protected an innocent colleague and connected the evidence without modifying the records.');
+    text('objective', 'All fifteen missions completed.');
+    text('why', 'You identified the real insider, protected an innocent colleague and connected the evidence while preserving the original evidence records.');
 
     $('hintBtn').disabled = true;
     $('query').readOnly = true;
@@ -682,7 +694,7 @@ function start(draft = '', keepResults = false, enteringMission = false) {
   text('missionTag', 'INCOMING BRIEF');
 
   let current;
-  try { current = new Worker('investigation-v258-study-worker.js?v=blackout1'); }
+  try { current = new Worker('investigation-worker.js?v=v31-test2'); }
   catch (e) { errorState('SQL engine could not start.'); return; }
   worker = current;
 
@@ -716,7 +728,7 @@ function start(draft = '', keepResults = false, enteringMission = false) {
         globalThis.BlackoutEffects?.mission();
         globalThis.BlackoutEffects?.play(data.newlyUnlocked?.length ? 'unlock' : 'mission');
       }
-      if (keepResults && level < 10 && $('results').querySelector('table')) {
+      if (keepResults && level < 15 && $('results').querySelector('table')) {
         message('Previous query results retained. Read the new assignment, then edit and run your next SQL query.', 'attention');
       }
       showGuide();
@@ -741,10 +753,11 @@ function start(draft = '', keepResults = false, enteringMission = false) {
       const p = document.createElement('p');
       p.className = 'empty';
       setUi(p, data.write
-        ? (data.passed ? 'Change applied to the training database.' : data.changed + ' row changes attempted. The trial was discarded; original evidence preserved.')
+        ? (data.passed ? 'Change saved to the working evidence register.' : data.changed + ' row changes attempted. The trial was discarded; original evidence preserved.')
         : 'No result set returned.');
       $('results').append(p);
       text('rowCount', data.write ? 'Database change' : 'No rows');
+      if(data.write && tables.case_evidence) { selected='case_evidence'; preview(); table($('results'),tables.case_evidence); }
     }
 
     if (data.passed) {
@@ -759,11 +772,13 @@ function start(draft = '', keepResults = false, enteringMission = false) {
       $('query').readOnly = true;
       for (const button of [$('solutionBtn'), $('useExample')]) button.disabled = true;
       const item = $('journal').children[level - 1];
-      if (item && level < 10) {
+      if (item && level < 15) {
         item.className = 'done';
         setUi(item, '✓ ' + mission.title);
       }
-      if (level === 10) { renderMission(); }
+      if (level === 15) { renderMission(); }
+    } else if (data.inspection) {
+      message('Inspection successful. Now make the requested change in the working evidence register.', 'attention');
     } else {
       globalThis.BlackoutEffects?.play('error');
       message(
@@ -783,7 +798,7 @@ function start(draft = '', keepResults = false, enteringMission = false) {
 }
 
 function run() {
-  if (busy || solved || !worker || level === 10) return;
+  if (busy || solved || !worker || level === 15) return;
   const query = $('query').value.trim();
   if (!query) {
     globalThis.BlackoutEffects?.play('error');
@@ -800,7 +815,7 @@ function run() {
 
 $('runBtn').onclick = run;
 $('reconnectBtn').onclick = () => { start($('query').value, true); };
-$('nextBtn').onclick = () => { if ($('nextBtn').disabled || busy) return; if (level === 10) openFinalDialog(); else if (solved) start($('query').value, true, true); };
+$('nextBtn').onclick = () => { if ($('nextBtn').disabled || busy) return; if (level === 15) openFinalDialog(); else if (solved) start($('query').value, true, true); };
 const restartDialog = $('restartConfirm');
 $('restartBtn').onclick = () => {
   if (restartDialog.open) return;
@@ -835,7 +850,7 @@ $('hintBtn').onclick = () => {
 const solutionDialog = $('solutionConfirm');
 let confirmationMission = null;
 $('solutionBtn').onclick = () => {
-  if (!mission || solved || busy || level === 10) return;
+  if (!mission || solved || busy || level === 15) return;
   if (!$('solution').hidden) {
     $('solution').hidden = true;
     text('solutionBtn', 'Show worked example');
@@ -846,7 +861,7 @@ $('solutionBtn').onclick = () => {
   solutionDialog.showModal();
 };
 solutionDialog.addEventListener('close', () => {
-  if (solutionDialog.returnValue === 'yes' && mission === confirmationMission && mission && !solved && !busy && level < 10) {
+  if (solutionDialog.returnValue === 'yes' && mission === confirmationMission && mission && !solved && !busy && level < 15) {
     $('solutionText').innerHTML = highlightSql(mission.sql);
     $('solution').hidden = false;
     text('solutionBtn', 'Hide worked example');
@@ -875,16 +890,18 @@ $('query').addEventListener('keydown', event => {
 $('themeToggle').onclick = () => { uiTheme = uiTheme === 'dark' ? 'light' : 'dark'; remember('cyberThemeV24', uiTheme); if (globalThis.BlackoutEffects) globalThis.BlackoutEffects.theme(applyTheme); else applyTheme(); };
 function verifiedName() {
   const audit = tables.audit_events, staff = tables.employees;
-  if (!audit || !staff) return null;
+  const register=tables.case_evidence;
+  if (!audit || !staff || !register) return null;
+  const accepted=new Set(register.values.filter(r=>r[register.columns.indexOf('status')]==='confirmed').map(r=>r[register.columns.indexOf('audit_event_id')]));
   const field = (r,k) => r[audit.columns.indexOf(k)];
-  const ids = new Set(audit.values.filter(r => field(r,'incident_id')===12 && field(r,'account_id')===3 && field(r,'verified')===1 && field(r,'action')==='payment_override').map(r => field(r,'actor_id')));
+  const ids = new Set(audit.values.filter(r => accepted.has(field(r,'id')) && field(r,'incident_id')===12 && field(r,'account_id')===3 && field(r,'verified')===1 && field(r,'action')==='payment_override').map(r => field(r,'actor_id')));
   if (ids.size !== 1) return null;
   const employee = staff.values.find(r => ids.has(r[staff.columns.indexOf('id')]));
   return employee ? String(employee[staff.columns.indexOf('name')]) : null;
 }
 function normalizeName(name) { return name.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase(); }
 function openFinalDialog() {
-  if (level !== 10 || !verifiedName()) { message('Final report is not ready. Reconnect to load the evidence.', 'error'); return; }
+  if (level !== 15 || !verifiedName()) { message('Final report is not ready. Reconnect to load the evidence.', 'error'); return; }
   if (verdictAccepted) {
     $('verdictName').textContent = verifiedName();
     setUi($('verdictStory'), $('story').dataset.uiSource);
@@ -896,7 +913,7 @@ function openFinalDialog() {
 }
 $('accusationForm').addEventListener('submit', event => {
   event.preventDefault();
-  if (level !== 10 || verdictAccepted || !$('accusationDialog').open) return;
+  if (level !== 15 || verdictAccepted || !$('accusationDialog').open) return;
   const expected = verifiedName(), entered = normalizeName($('accusedName').value);
   if (!expected) return;
   if (entered !== normalizeName(expected)) {
@@ -907,7 +924,7 @@ $('accusationForm').addEventListener('submit', event => {
   }
   globalThis.BlackoutEffects?.play('complete');
   verdictAccepted = true; save();
-  const last = $('journal').children[9];
+  const last = $('journal').children[14];
   if (last) { last.className = 'done'; setUi(last, '✓ '+"The final chain of evidence"); }
   $('accusationDialog').close(); renderMission(); openFinalDialog();
 });
@@ -927,47 +944,10 @@ $('clearNotes').onclick = () => { if (confirm(localize('Delete all notebook entr
 updateNotesCount();
 /* Schema-only graph: never reads or modifies player records. */
 const schemaGraph = (() => {
-  const schema = {"columns": {"employees": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "name", "type": "TEXT", "pk": false}, {"name": "department", "type": "TEXT", "pk": false}, {"name": "status", "type": "TEXT", "pk": false}], "logins": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "ip", "type": "TEXT", "pk": false}, {"name": "success", "type": "INTEGER", "pk": false}, {"name": "event_time", "type": "TEXT", "pk": false}], "access_rights": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "resource", "type": "TEXT", "pk": false}, {"name": "approved", "type": "INTEGER", "pk": false}], "incidents": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "title", "type": "TEXT", "pk": false}, {"name": "status", "type": "TEXT", "pk": false}, {"name": "description", "type": "TEXT", "pk": false}], "audit_events": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "incident_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "actor_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "account_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "action", "type": "TEXT", "pk": false}, {"name": "event_time", "type": "TEXT", "pk": false}, {"name": "verified", "type": "INTEGER", "pk": false}, {"name": "severity", "type": "TEXT", "pk": false}], "interviews": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "incident_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "statement", "type": "TEXT", "pk": false}]}, "links": [{"table": "logins", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "access_rights", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "account_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "actor_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "incident_id", "target": "incidents", "targetColumn": "id", "declared": true}, {"table": "interviews", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "interviews", "column": "incident_id", "target": "incidents", "targetColumn": "id", "declared": true}]};
-  const targets = [
-  [
-    "employees"
-  ],
-  [
-    "incidents"
-  ],
-  [
-    "incidents"
-  ],
-  [
-    "logins"
-  ],
-  [
-    "employees"
-  ],
-  [
-    "employees",
-    "logins"
-  ],
-  [
-    "employees",
-    "access_rights"
-  ],
-  [
-    "employees",
-    "interviews"
-  ],
-  [
-    "audit_events",
-    "incidents"
-  ],
-  [
-    "employees",
-    "audit_events",
-    "incidents"
-  ]
-];
-  const defaults = {employees:[360,24],logins:[18,24],access_rights:[18,345],incidents:[702,24],audit_events:[360,345],interviews:[702,345]};
-  const W=960,H=640,CW=240,HEADER=34,RH=27;
+  const schema = {"columns": {"employees": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "name", "type": "TEXT", "pk": false}, {"name": "department", "type": "TEXT", "pk": false}, {"name": "status", "type": "TEXT", "pk": false}], "logins": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "ip", "type": "TEXT", "pk": false}, {"name": "success", "type": "INTEGER", "pk": false}, {"name": "event_time", "type": "TEXT", "pk": false}], "access_rights": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "resource", "type": "TEXT", "pk": false}, {"name": "approved", "type": "INTEGER", "pk": false}], "incidents": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "title", "type": "TEXT", "pk": false}, {"name": "status", "type": "TEXT", "pk": false}, {"name": "description", "type": "TEXT", "pk": false}], "audit_events": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "incident_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "actor_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "account_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "action", "type": "TEXT", "pk": false}, {"name": "event_time", "type": "TEXT", "pk": false}, {"name": "verified", "type": "INTEGER", "pk": false}, {"name": "severity", "type": "TEXT", "pk": false}], "interviews": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "incident_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "employee_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "statement", "type": "TEXT", "pk": false}], "case_evidence": [{"name": "id", "type": "INTEGER", "pk": true}, {"name": "audit_event_id", "type": "INTEGER", "pk": false, "ref": "FK"}, {"name": "status", "type": "TEXT", "pk": false}]}, "links": [{"table": "logins", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "access_rights", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "account_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "actor_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "audit_events", "column": "incident_id", "target": "incidents", "targetColumn": "id", "declared": true}, {"table": "interviews", "column": "employee_id", "target": "employees", "targetColumn": "id", "declared": true}, {"table": "interviews", "column": "incident_id", "target": "incidents", "targetColumn": "id", "declared": true}, {"table": "case_evidence", "column": "audit_event_id", "target": "audit_events", "targetColumn": "id", "declared": true}]};
+  const targets = [["employees"], ["incidents"], ["incidents"], ["logins"], ["logins"], ["employees"], ["employees", "logins"], ["logins"], ["employees", "access_rights"], ["employees", "interviews"], ["audit_events", "incidents"], ["case_evidence", "audit_events"], ["case_evidence", "audit_events"], ["case_evidence", "audit_events"], ["case_evidence", "employees", "audit_events", "incidents"]];
+  const defaults = {employees:[360,24],logins:[18,24],access_rights:[18,345],incidents:[702,24],audit_events:[360,345],interviews:[702,345],case_evidence:[702,536]};
+  const W=960,H=678,CW=240,HEADER=34,RH=27;
   const ns='http://www.w3.org/2000/svg';
   const svg=$('schemaSvg'), viewport=$('schemaViewport');
   const nodeLayer=document.createElementNS(ns,'g'), edgeLayer=document.createElementNS(ns,'g');
@@ -1062,7 +1042,7 @@ const schemaGraph = (() => {
     }
   }
   // The canvas always fills the viewport. The SVG viewBox acts as a camera:
-  // panning can work at every zoom, including when all six tables fit.
+  // panning can work at every zoom, including when all seven tables fit.
   function dimensions(z=zoom){
     const width=viewport.clientWidth;
     if(width<=0)return null;
@@ -1143,8 +1123,8 @@ const schemaGraph = (() => {
   },{passive:false});
   viewport.addEventListener('pointerleave',()=>{wheelDelta=0;});
   function refresh(){
-    const index=solved&&level<10?Math.max(0,level-1):level;
-    const active=new Set(level===10?(verdictAccepted?[]:['employees','audit_events','incidents']):targets[index]||[]);
+    const index=solved&&level<15?Math.max(0,level-1):level;
+    const active=new Set(level===15?(verdictAccepted?[]:['employees','audit_events','incidents','case_evidence']):targets[index]||[]);
     for(const [name,{g,flag,bg,rows}] of nodes){
       const unlocked=isUnlocked(name);
       g.classList.toggle('locked',!unlocked);
@@ -1159,7 +1139,7 @@ const schemaGraph = (() => {
       g.style.display=visible?'':'none';
       g.classList.toggle('relevant',visible&&active.has(link.table)&&active.has(link.target));
     }
-    $('schemaGraphMission').textContent=level===10?localize(verdictAccepted?'Case closed':'Final accusation'):localize('Mission')+' '+String(index+1).padStart(2,'0');
+    $('schemaGraphMission').textContent=level===15?localize(verdictAccepted?'Case closed':'Final accusation'):localize('Mission')+' '+String(index+1).padStart(2,'0');
     viewport.setAttribute('aria-label',localize('Database relationship diagram'));
     for(const [id,key] of [['schemaZoomIn','Zoom in'],['schemaZoomOut','Zoom out']]){ $(id).setAttribute('aria-label',localize(key));$(id).title=localize(key); }
     $('schemaToggle').setAttribute('aria-pressed',String(open));
