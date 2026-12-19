@@ -8,6 +8,8 @@
 <title>Operation: Silent Ledger | SQL Cyber Investigation</title>
 <link href="investigation-v258-study.css" rel="stylesheet"/>
 <script defer="" src="investigation-v258-study.js"></script>
+<link href="sql-autocomplete.css" rel="stylesheet"/>
+<script defer src="sql-autocomplete.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -101,6 +103,11 @@
 <pre aria-hidden="true" id="queryHighlight"><span class="tok-comment">-- Example: SELECT * FROM employees;</span></pre>
 <textarea autocapitalize="off" autocomplete="off" data-gramm="false" data-gramm_editor="false" id="query" maxlength="10000" placeholder="-- Example: SELECT * FROM employees;" spellcheck="false"></textarea>
 </div>
+<div id="sqlSuggestions" hidden>
+  <div id="sqlSuggestionChoices" role="group" aria-label="SQL keyword suggestions"></div>
+  <span class="sql-suggestion-help">↑ ↓ Select · Enter / Tab Accept · Esc Dismiss</span>
+</div>
+<span id="sqlSuggestionStatus" class="sr-only" aria-live="polite"></span>
 <div class="editor-meta"><span><span data-ui-source="SQLite · local training database">SQLite · local training database</span></span><span><span data-ui-source="One SQL statement at a time">One SQL statement at a time</span></span></div>
 <p aria-live="polite" class="message notice" id="message" role="status">Connecting to the training database…</p>
 <button hidden="" id="reconnectBtn"><span data-ui-source="Reconnect database">Reconnect database</span></button>
