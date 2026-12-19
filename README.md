@@ -6,15 +6,15 @@
 
 ## Project status
 
-**Current source version: V3.1.0 test candidate - Blackout Protocol**
+**Current source version: V3.1.0 - Blackout Protocol**
 
 An English-language SQL learning game developed for VIKK / TAK26.
 
-V3.1 preserves the V3.0 interface, graph, autocomplete and sound system, and extends the investigation to 15 missions. The previous stable GitHub release is V3.0.0; this package has not been published or deployed.
+V3.1 preserves the V3.0 interface, graph, autocomplete and sound system, and extends the investigation to 15 missions. V3.0.0 is the previous stable release. V3.1.0 production deployment remains pending.
 
 The original 232 source evidence rows remain protected. The seventh table, case_evidence, is a separate working register that can be changed in designated missions.
 
-The reference solutions now cover all 18 mandatory SQL features. The full browser playthrough and final submission evidence still need verification.
+The reference solutions now cover all 18 mandatory SQL features. The project owner confirmed successful completion of all 15 missions. Final submission screenshots remain a separate task.
 
 See [CHANGELOG.md](CHANGELOG.md) for the development history.
 
@@ -35,7 +35,7 @@ python -m http.server 8766 --bind 127.0.0.1
 
 Open http://127.0.0.1:8766/ in a browser. No extra SQL runtime download is required. Stop the server with Ctrl+C. This test candidate uses its own browser progress and notes.
 
-## How to play (V3.1 test candidate)
+## How to play (V3.1.0)
 
 1. Open the local test game in a web browser.
 2. Read **MISSION BRIEF** and **Your assignment**.
@@ -89,7 +89,7 @@ The following table maps all 18 mandatory features to their reference solutions.
 | 17 | UPDATE | 13 – confirm the registered evidence |
 | 18 | DELETE | 14 – discard the unverified draft |
 
-**Reference solution coverage: 18 of 18.** The player-facing tasks and accepted result/state checks support all 15 missions. A real browser playthrough is still required for final submission.
+**Reference solution coverage: 18 of 18.** The player-facing tasks and accepted result/state checks support all 15 missions. The project owner confirmed successful browser completion.
 
 ## Evidence table unlocks
 
@@ -134,7 +134,7 @@ The following table maps all 18 mandatory features to their reference solutions.
 
 Read [AGENTS.md](AGENTS.md) before making changes. Use issues with acceptance criteria, check for duplicates, develop on separate branches, review and approve work before merging one commit to main, then push, close the issue and delete its branch. Do not rewrite or invent the historical development record.
 
-The self-contained V3.1 test package is ready for local testing. The confirmed V3.1 GitHub release, actual playthrough screenshots and live deployment remain separate tasks.
+The self-contained V3.1 package has been tested by the project owner. The confirmed V3.1 GitHub release, actual playthrough screenshots and live deployment remain separate tasks.
 
 ## Automated testing
 
@@ -146,7 +146,7 @@ Run the following commands with Node.js:
     node effects-tests.cjs
     node study-tests.cjs
 
-All five test suites passed for the renamed V3.1 test candidate.
+All five test suites passed for the renamed V3.1.0.
 
 - All 15 missions and all 18 reference SQL techniques: PASS
 - Register INSERT, UPDATE, DELETE and state restoration: PASS
@@ -158,4 +158,4 @@ All five test suites passed for the renamed V3.1 test candidate.
 - Sound selection and volume controls: PASS
 - SQL autocomplete: PASS
 
-Graph and interface tests use a simulated DOM. The SQLite tests execute actual SQL in the bundled WebAssembly runtime. Full real-browser playthrough evidence remains a separate task.
+Graph and interface tests use a simulated DOM. The SQLite tests execute actual SQL in the bundled WebAssembly runtime. The project owner confirmed the full browser playthrough.
