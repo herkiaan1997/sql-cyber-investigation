@@ -5,10 +5,10 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="dark light" name="color-scheme"/>
-<title>Operation: Blackout Protocol | SQL Cyber Investigation</title>
-<link href="investigation-v258-study.css?v=guide-brackets1" rel="stylesheet"/>
+<title>Operation: Blackout Protocol | V3.1 Test</title>
+<link href="investigation.css?v=v31-test2" rel="stylesheet"/>
 <script defer src="blackout-effects.js?v=sound-five1"></script>
-<script defer="" src="investigation-v258-study.js?v=immersive1"></script>
+<script defer="" src="investigation.js?v=v31-test2"></script>
 <link href="sql-autocomplete.css" rel="stylesheet"/>
 <script defer src="sql-autocomplete.js"></script>
 </head>
@@ -26,7 +26,7 @@
 <main class="workspace">
 <aside aria-label="Investigation brief" class="left">
 <section class="panel stats" id="step00" tabindex="-1">
-<div class="progress-heading"><h2 class="section-label"><span class="section-number">00</span> <span data-ui-source="PROGRESS">PROGRESS</span></h2><span class="mission-counter"><span data-ui-source="Mission">Mission</span> <strong id="missionNumber">01 / 10</strong></span><button type="button" class="panel-disclosure" data-panel="step00" data-panel-label="PROGRESS" aria-controls="step00Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
+<div class="progress-heading"><h2 class="section-label"><span class="section-number">00</span> <span data-ui-source="PROGRESS">PROGRESS</span></h2><span class="mission-counter"><span data-ui-source="Mission">Mission</span> <strong id="missionNumber">01 / 15</strong></span><button type="button" class="panel-disclosure" data-panel="step00" data-panel-label="PROGRESS" aria-controls="step00Body" aria-expanded="true" aria-label="Toggle panel"></button></div>
 <div class="panel-content" id="step00Body">
 <div id="progress" class="mission-scale" role="group" aria-label="Missions completed"></div>
 <div class="progress-legend"><span class="legend-done" data-ui-source="Completed">Completed</span><span class="legend-current" data-ui-source="Current">Current</span><span class="legend-pending" data-ui-source="Not completed">Not completed</span></div>
@@ -93,7 +93,7 @@
 </details>
 <section class="panel reference casebook" id="journalCard" aria-label="Case journal">
 <details id="journalPanel">
-<summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04.3</span> <span data-ui-source="CASE JOURNAL">CASE JOURNAL</span></span><span class="guide-title"><span data-ui-source="Case journal">Case journal</span> <span id="journalCount">0/10</span></span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
+<summary class="guide-toggle"><span><span class="section-label"><span class="section-number">04.3</span> <span data-ui-source="CASE JOURNAL">CASE JOURNAL</span></span><span class="guide-title"><span data-ui-source="Case journal">Case journal</span> <span id="journalCount">0/15</span></span></span><span aria-hidden="true" class="guide-arrow"></span></summary>
 <ol id="journal"></ol>
 </details>
 <div class="journal-actions"><button type="button" class="subtle restart wide" id="restartBtn"><span data-ui-source="↻ Restart investigation">↻ Restart investigation</span></button></div>
@@ -143,10 +143,10 @@
 <p class="section-label"><span class="section-number">03</span> <span data-ui-source="EVIDENCE DATABASE">EVIDENCE DATABASE</span></p>
 <h2><span data-ui-source="Database Tables">Database Tables</span></h2>
 </div>
-<div class="panel-header-end"><span class="chip" id="tableUnlockCount" role="status">0 / 6 unlocked</span><button type="button" class="panel-disclosure" data-panel="step03" data-panel-label="EVIDENCE DATABASE" aria-controls="step03Body" aria-expanded="false" aria-label="Toggle panel"></button></div>
+<div class="panel-header-end"><span class="chip" id="tableUnlockCount" role="status">0 / 7 unlocked</span><button type="button" class="panel-disclosure" data-panel="step03" data-panel-label="EVIDENCE DATABASE" aria-controls="step03Body" aria-expanded="false" aria-label="Toggle panel"></button></div>
 </div>
 <div class="panel-content" id="step03Body" hidden>
-<p class="muted small database-intro"><strong>Read-only investigation:</strong> use SELECT. The values shown in the tables are the values stored in the database. Use the exact table and column names in your SQL.</p><p class="muted small"><span data-ui-source="Inspect the records and column names before writing your query.">Inspect the records and column names before writing your query.</span></p>
+<p class="muted small database-intro"><strong>Evidence database:</strong> source tables are read-only. Only the working register (case_evidence) may be changed in designated missions. Use SELECT to inspect available records.</p><p class="muted small"><span data-ui-source="Inspect the records and column names before writing your query.">Inspect the records and column names before writing your query.</span></p>
 <div class="schema-toolbar">
 <div aria-label="Database tables" class="tabs" id="tables"></div>
 <div class="schema-switch"><span class="schema-separator" aria-hidden="true"></span><button type="button" id="schemaToggle" aria-controls="schemaGraph schemaTableContent" aria-pressed="false" data-ui-source="Graph View">Graph View</button></div>
@@ -184,7 +184,7 @@
 </section>
 </section>
 </main>
-<footer>SQL Cyber Investigation · VIKK · TAK26 · 2026</footer>
+<footer>SQL Cyber Investigation · VIKK · TAK26 · V3.1 TEST</footer>
 <dialog id="solutionConfirm" aria-labelledby="solutionConfirmTitle" aria-describedby="solutionConfirmText">
 <form method="dialog">
 <h2 id="solutionConfirmTitle" data-ui-source="Warning">Warning</h2>
@@ -211,11 +211,11 @@
 </form>
 </dialog>
 <dialog id="verdictDialog" class="case-dialog" aria-labelledby="verdictTitle">
-<p class="final-kicker" data-ui-source="CASE CLOSED · 07:00">CASE CLOSED · 07:00</p>
+<p class="final-kicker" data-ui-source="CASE CLOSED · 07:15">CASE CLOSED · 07:15</p>
 <h2 id="verdictTitle" data-ui-source="Correct! Case solved.">Correct! Case solved.</h2>
 <div class="verdict-name"><span data-ui-source="The saboteur">The saboteur</span><strong id="verdictName"></strong></div>
 <p id="verdictStory"></p>
-<p class="verdict-score" data-ui-source="All ten missions completed.">All ten missions completed.</p>
+<p class="verdict-score" data-ui-source="All fifteen missions completed.">All fifteen missions completed.</p>
 <button type="button" class="wide" id="closeVerdict" data-ui-source="Close report">Close report</button>
 </dialog>
 </body>

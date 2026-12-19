@@ -128,7 +128,7 @@ footer{max-width:1680px;margin:auto;padding:15px 24px;color:var(--muted);border-
 .topbar-left .back:hover{background:var(--button-hover)}
 .progress-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .progress-heading .section-label{margin:0}.mission-counter{color:var(--neutral-ink);font-size:.82rem;white-space:nowrap}.mission-counter strong{font-family:Consolas,monospace}
-.mission-scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:15px;border-radius:6px;overflow:visible}
+.mission-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:15px;border-radius:6px;overflow:visible}
 .progress-segment{display:grid;place-items:center;min-height:26px;font:700 .74rem/1 Consolas,monospace;border:1px solid transparent;border-radius:2px;cursor:default}
 .progress-segment.done{background:#286441;color:#fff}.progress-segment.current{background:#efc653;color:#28200d;border-color:#96731f}.progress-segment.pending{background:#34495b;color:#f1f5f9}
 .progress-segment:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
