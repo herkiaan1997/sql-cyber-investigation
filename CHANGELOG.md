@@ -4,7 +4,7 @@ All notable changes to SQL Cyber Investigation are documented here.
 
 This file distinguishes the development work completed before the GitHub repository was created from work carried out in GitHub. Earlier versions are recorded from the project's saved release files and conversation history; they are not historical GitHub commits. Exact release dates are not assigned where they have not been independently established.
 
-## Unreleased — V3.1.0 test candidate
+## V3.1.0 - Complete SQL Learning Edition (2026-12-20)
 
 - Expanded the investigation from 10 to 15 missions; reference solutions cover all 18 mandatory SQL features.
 - Added login statistics, distinct network addresses, sorted and limited audit evidence, and a separate writable evidence register.
@@ -13,7 +13,7 @@ This file distinguishes the development work completed before the GitHub reposit
 - Renamed versioned application filenames to investigation.css, investigation.js and investigation-worker.js; updated all imports and test references.
 - Renamed the SQL.js license text file to LICENSE-sqljs.txt without altering its contents.
 - Updated README, including the 18-feature mission matrix and local startup instructions.
-- All five automated test suites passed; full browser playthrough and production deployment remain unverified.
+- All five automated test suites passed; the project owner confirmed the full browser playthrough. Production deployment remains pending.
 
 ## V3.0.0 - Blackout Protocol (2026-12-20)
 
