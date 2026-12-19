@@ -4,12 +4,41 @@ All notable changes to SQL Cyber Investigation are documented here.
 
 This file distinguishes the development work completed before the GitHub repository was created from work carried out in GitHub. Earlier versions are recorded from the project's saved release files and conversation history; they are not historical GitHub commits. Exact release dates are not assigned where they have not been independently established.
 
-## Unreleased — V3.0 school edition (planned)
+## V3.0.0 - Blackout Protocol (2026-12-20)
 
-- Add the remaining ten mandatory SQL features to the normal game path: DISTINCT, OR, ORDER BY, LIMIT, COUNT, SUM, GROUP BY, INSERT, UPDATE and DELETE.
-- Expand the investigation with damage assessment and system recovery; allow player decisions to affect the simulated game state while preserving original evidence.
-- Add SQL autocomplete with context-aware suggestions where practical.
-- Update the README's coverage table, add screenshots from a real playthrough and revise the learning guide after testing.
+### Added
+
+- Gradient light and dark themes.
+- Progressive evidence table unlocking.
+- Interactive database graph navigation.
+- Independent collapsible mission sections.
+- Complete investigation restart and confirmation.
+- Panel, query, mission and theme animations.
+- Five weighted randomized interaction sounds.
+- Adjustable volume and mute controls.
+
+### Improved
+
+- Database and query result readability.
+- Purple and green table hover effects.
+- SQL Field Guide formatting.
+- Mission brief structure.
+- Database graph zooming, panning and table movement.
+- SQL access restrictions for locked tables.
+
+### Verified
+
+- All five automated test suites passed.
+- All 10 original missions remain functional.
+- Original dataset preserved: 232 records across 6 evidence tables.
+- SQLite 3.45.2 runtime retained.
+
+### Scope
+
+This release focuses on the original learning experience.
+Mandatory SQL feature coverage remains 8 of 18.
+Production deployment is handled separately.
+
 
 ## 2026-12-19 — GitHub repository foundation
 

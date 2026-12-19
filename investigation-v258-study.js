@@ -296,33 +296,55 @@ function localize(source) {
 }
 function setUi(el, source) {
   el.dataset.uiSource = String(source);
-  el.textContent = localize(source);
+  const value = localize(source);
+  // Scope emphasis to display prose and schema labels, never SQL or raw data.
+  const pattern = el.id === 'tableDescription'
+    ? /(^|[.;]\s+)([^:.;=]+:)|(=\s*)([^,;.]+?)(?=\s*[,;.]|$)/g
+    : ['story', 'objective', 'why', 'schema'].includes(el.id)
+      ? /(\()([^()]+)(?=\))/g
+      : null;
+  if (!pattern) {
+    el.textContent = value;
+    return;
+  }
+  el.replaceChildren();
+  let end = 0;
+  for (const match of value.matchAll(pattern)) {
+    const emphasisStart = match.index + (match[1] ?? match[3]).length;
+    el.append(document.createTextNode(value.slice(end, emphasisStart)));
+    const emphasis = document.createElement('strong');
+    emphasis.textContent = match[2] ?? match[4];
+    el.append(emphasis);
+    end = match.index + match[0].length;
+  }
+  el.append(document.createTextNode(value.slice(end)));
 }
-// Five independent disclosures. No content is destroyed on collapse.
+// Independent disclosures. No content is destroyed on collapse.
 function updatePanelDisclosure(button) {
   const expanded=button.getAttribute('aria-expanded')==='true';
   const label=(expanded?'Collapse panel: ':'Expand panel: ')+localize(button.dataset.panelLabel);
   button.setAttribute('aria-label',label);button.title=label;
 }
-function setPanelExpanded(id, expanded) {
+function setPanelExpanded(id, expanded, animate = false) {
   const panel=$(id), button=panel.querySelector(':scope > .panel-head .panel-disclosure, :scope > .progress-heading .panel-disclosure');
   const body=$(id+'Body');
   if(!button||!body)return;
   if(!expanded && body.contains(document.activeElement))button.focus();
-  body.hidden=!expanded;
+  if (globalThis.BlackoutEffects) globalThis.BlackoutEffects.panel(body, expanded, animate);
+  else body.hidden=!expanded;
   panel.classList.toggle('is-collapsed',!expanded);
   button.setAttribute('aria-expanded',String(expanded));
   updatePanelDisclosure(button);
 }
 for(const button of document.querySelectorAll('.panel-disclosure')){
-  button.addEventListener('click',()=>setPanelExpanded(button.dataset.panel,button.getAttribute('aria-expanded')!=='true'));
+  button.addEventListener('click',()=>setPanelExpanded(button.dataset.panel,button.getAttribute('aria-expanded')!=='true',true));
   updatePanelDisclosure(button);
 }
 
 function initializeInterface() {
   document.documentElement.lang = 'en';
   for(const button of document.querySelectorAll('.panel-disclosure'))updatePanelDisclosure(button);
-  for(const el of document.querySelectorAll('[data-ui-source]')) el.textContent = localize(el.dataset.uiSource);
+  for(const el of document.querySelectorAll('[data-ui-source]')) setUi(el, el.dataset.uiSource);
   $('query').placeholder = '-- Example: SELECT * FROM employees;';
   $('notebookText').placeholder = 'Write your notes here…';
   $('progress').setAttribute('aria-label','Mission progress');
@@ -341,7 +363,7 @@ function applyTheme() {
 
 function text(id, value) { setUi($(id), value); }
 function message(value, kind = '') { text('message', value); $('message').className = 'message ' + kind; }
-function setBusy(value) { busy = value; $('runBtn').disabled = value || solved || level === 10; $('query').readOnly = value || solved || level === 10; }
+function setBusy(value) { if (!value) globalThis.BlackoutEffects?.running(false); busy = value; $('runBtn').disabled = value || solved || level === 10; $('query').readOnly = value || solved || level === 10; }
 function stopWorker() { clearTimeout(timer); if (worker) { worker.terminate(); worker = null; } }
 function save() { try { localStorage.setItem(storageKey, String(level)); localStorage.setItem(verdictKey, verdictAccepted ? 'yes' : 'no'); } catch (e) {} }
 
@@ -485,13 +507,23 @@ function preview() {
 
 function showTables() {
   $('tables').replaceChildren();
-  for (const name of Object.keys(tables)) {
+  const available=Object.keys(tables);
+  for (const name of Object.keys(descriptions)) {
     const b = document.createElement('button');
+    b.type = 'button';
     b.textContent = name;
-    b.onclick = () => { selected = name; schemaGraph.setOpen(false); preview(); };
+    b.disabled = !Object.hasOwn(tables,name);
+    if (b.disabled) {
+      b.className = 'table-locked';
+      b.title = 'Locked — unlocks in a later mission';
+      b.setAttribute('aria-label', name+' — locked');
+    } else {
+      b.onclick = () => { selected = name; schemaGraph.setOpen(false); preview(); };
+    }
     $('tables').append(b);
   }
-  if (!tables[selected]) selected = Object.keys(tables)[0] || 'employees';
+  text('tableUnlockCount', available.length+' / '+Object.keys(descriptions).length+' unlocked');
+  if (!Object.hasOwn(tables,selected)) selected = available[0] || 'employees';
   preview();
 }
 
@@ -546,7 +578,14 @@ function journal(titles) {
   });
 }
 
+function resetBriefCards() {
+  setPanelExpanded('missionStoryCard', true);
+  setPanelExpanded('missionAssignmentCard', true);
+  setPanelExpanded('missionWhyCard', false);
+}
+
 function renderMission() {
+  resetBriefCards();
   stats();
   if (level === 10 && !verdictAccepted) {
     text('missionTag', '07:00 · FINAL REPORT');
@@ -589,6 +628,8 @@ function renderMission() {
 }
 
 function errorState(msg) {
+  if ($('runBtn').dataset.running === 'true') globalThis.BlackoutEffects?.play('error');
+  globalThis.BlackoutEffects?.running(false);
   stopWorker();
   setBusy(true);
 
@@ -599,7 +640,8 @@ function errorState(msg) {
   message(msg + ' Your completed missions are preserved. Reconnect to continue.', 'error');
 }
 
-function start(draft = '', keepResults = false) {
+function start(draft = '', keepResults = false, enteringMission = false) {
+  globalThis.BlackoutEffects?.running(false);
   stopWorker();
   solved = false;
   mission = null;
@@ -619,6 +661,7 @@ function start(draft = '', keepResults = false) {
   $('reconnectBtn').hidden = true;
   syncHighlight();
   $('tables').replaceChildren();
+  text('tableUnlockCount','0 / '+Object.keys(descriptions).length+' unlocked');
   delete $('preview').dataset.uiSource;
   $('preview').replaceChildren();
   text('schema', '');
@@ -639,7 +682,7 @@ function start(draft = '', keepResults = false) {
   text('missionTag', 'INCOMING BRIEF');
 
   let current;
-  try { current = new Worker('investigation-v258-study-worker.js'); }
+  try { current = new Worker('investigation-v258-study-worker.js?v=blackout1'); }
   catch (e) { errorState('SQL engine could not start.'); return; }
   worker = current;
 
@@ -651,6 +694,7 @@ function start(draft = '', keepResults = false) {
     if (data.type === 'error') {
       if (!mission) { errorState(data.message); return; }
       setBusy(false);
+      globalThis.BlackoutEffects?.play('error');
       if ($('results').querySelector('table')) {
         message('SQL error (previous results kept): ' + data.message, 'error');
       } else {
@@ -664,9 +708,14 @@ function start(draft = '', keepResults = false) {
     if (data.type === 'ready') {
       mission = data.mission;
       tables = data.tables;
+      selected = data.newlyUnlocked?.[0] || mission?.targets?.find(name=>Object.hasOwn(tables,name)) || 'employees';
       showTables();
       journal(data.journal);
       renderMission();
+      if (enteringMission) {
+        globalThis.BlackoutEffects?.mission();
+        globalThis.BlackoutEffects?.play(data.newlyUnlocked?.length ? 'unlock' : 'mission');
+      }
       if (keepResults && level < 10 && $('results').querySelector('table')) {
         message('Previous query results retained. Read the new assignment, then edit and run your next SQL query.', 'attention');
       }
@@ -699,6 +748,7 @@ function start(draft = '', keepResults = false) {
     }
 
     if (data.passed) {
+      globalThis.BlackoutEffects?.play('success');
       solved = true;
       level++;
       save();
@@ -715,6 +765,7 @@ function start(draft = '', keepResults = false) {
       }
       if (level === 10) { renderMission(); }
     } else {
+      globalThis.BlackoutEffects?.play('error');
       message(
         data.write
           ? 'SQL ran, but the resulting database does not match the assignment. Your trial changes were discarded. Try a more precise statement.'
@@ -735,11 +786,13 @@ function run() {
   if (busy || solved || !worker || level === 10) return;
   const query = $('query').value.trim();
   if (!query) {
+    globalThis.BlackoutEffects?.play('error');
     message('Type a SQL statement first.', 'error');
     $('query').focus();
     return;
   }
   setBusy(true);
+  globalThis.BlackoutEffects?.running(true);
   message('Running SQL against the training database…', 'notice');
   timer = setTimeout(() => errorState('Query exceeded the five-second time limit. No changes were saved.'), 5000);
   try { worker.postMessage({ type: 'run', query }); } catch (e) { errorState('Could not send query.'); }
@@ -747,15 +800,26 @@ function run() {
 
 $('runBtn').onclick = run;
 $('reconnectBtn').onclick = () => { start($('query').value, true); };
-$('nextBtn').onclick = () => { if ($('nextBtn').disabled || busy) return; if (level === 10) openFinalDialog(); else if (solved) start($('query').value, true); };
+$('nextBtn').onclick = () => { if ($('nextBtn').disabled || busy) return; if (level === 10) openFinalDialog(); else if (solved) start($('query').value, true, true); };
+const restartDialog = $('restartConfirm');
 $('restartBtn').onclick = () => {
-  if (confirm(localize('Restart from mission 01? Your progress in this version will be reset.'))) {
-    level = 0; verdictAccepted = false;
-    $('accusedName').value = ''; $('accusationFeedback').hidden = true;
-    save();
-    start();
-  }
+  if (restartDialog.open) return;
+  restartDialog.returnValue = 'cancel';
+  restartDialog.showModal();
 };
+restartDialog.addEventListener('cancel', () => { restartDialog.returnValue = 'cancel'; });
+restartDialog.addEventListener('close', () => {
+  if (restartDialog.returnValue !== 'yes') return;
+  globalThis.BlackoutEffects?.play('restart');
+  level = 0; verdictAccepted = false;
+  $('accusedName').value = ''; $('accusationFeedback').hidden = true;
+  notes.value = '';
+  saveNotes();
+  save();
+  start();
+  $('schemaReset').onclick();
+  schemaGraph.setOpen(false);
+});
 $('hintBtn').onclick = () => {
   if (!mission) return;
   const hidden = $('hintText').hidden;
@@ -808,7 +872,7 @@ $('query').addEventListener('keydown', event => {
   }
 });
 
-$('themeToggle').onclick = () => { uiTheme = uiTheme === 'dark' ? 'light' : 'dark'; remember('cyberThemeV24', uiTheme); applyTheme(); };
+$('themeToggle').onclick = () => { uiTheme = uiTheme === 'dark' ? 'light' : 'dark'; remember('cyberThemeV24', uiTheme); if (globalThis.BlackoutEffects) globalThis.BlackoutEffects.theme(applyTheme); else applyTheme(); };
 function verifiedName() {
   const audit = tables.audit_events, staff = tables.employees;
   if (!audit || !staff) return null;
@@ -836,10 +900,12 @@ $('accusationForm').addEventListener('submit', event => {
   const expected = verifiedName(), entered = normalizeName($('accusedName').value);
   if (!expected) return;
   if (entered !== normalizeName(expected)) {
+    globalThis.BlackoutEffects?.play('error');
     text('accusationFeedback', entered ? 'Not quite. Check the verified audit and employee register, then try again.' : 'Enter a first and last name.');
     $('accusationFeedback').hidden = false;
     return;
   }
+  globalThis.BlackoutEffects?.play('complete');
   verdictAccepted = true; save();
   const last = $('journal').children[9];
   if (last) { last.className = 'done'; setUi(last, '✓ '+"The final chain of evidence"); }
@@ -907,7 +973,8 @@ const schemaGraph = (() => {
   const nodeLayer=document.createElementNS(ns,'g'), edgeLayer=document.createElementNS(ns,'g');
   svg.append(edgeLayer,nodeLayer);
   let positions=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,v.slice()]));
-  let open=false,zoom=1,drag=null;
+  let open=false,zoom=1,drag=null,pan=null,wheelDelta=0;
+  let centerX=W/2,centerY=H/2,view=null;
   const nodes=new Map(),edges=[];
   function element(tag,attrs={},parent){
     const e=document.createElementNS(ns,tag);
@@ -918,7 +985,15 @@ const schemaGraph = (() => {
   function label(parent,x,y,content,cls){
     const e=element('text',{x,y,class:cls},parent);e.textContent=content;return e;
   }
-  const height=n=>HEADER+schema.columns[n].length*RH+8;
+  // Use vector dots rather than a subpixel CSS radial gradient: browser zoom
+  // must not make the entire grid disappear. Keep the pattern behind all nodes.
+  const defs=element('defs',{},null);
+  const pattern=element('pattern',{id:'schemaDotPattern',width:18,height:18,patternUnits:'userSpaceOnUse'},defs);
+  element('circle',{cx:9,cy:9,r:1.5,class:'schema-grid-dot'},pattern);
+  const grid=element('rect',{x:0,y:0,width:W,height:H,fill:'url(#schemaDotPattern)','aria-hidden':'true'},null);
+  svg.insertBefore(defs,edgeLayer);svg.insertBefore(grid,edgeLayer);
+  const isUnlocked=n=>Object.hasOwn(tables,n);
+  const height=n=>isUnlocked(n)?HEADER+schema.columns[n].length*RH+8:HEADER+2;
   function anchor(n,col,side){
     const i=schema.columns[n].findIndex(c=>c.name===col),p=positions[n];
     return [p[0]+(side==='right'?CW:0),p[1]+HEADER+(i+.5)*RH];
@@ -931,7 +1006,10 @@ const schemaGraph = (() => {
     edges.push({link,g,path,a,b});
   }
   function move(name,x,y){
-    positions[name]=[Math.min(W-CW-6,Math.max(6,x)),Math.min(H-height(name)-6,Math.max(6,y))];
+    // Table positions follow the pointer in world coordinates, not the
+    // original 960 x 640 layout. The reset button restores the defaults.
+    if(!Number.isFinite(x)||!Number.isFinite(y))return;
+    positions[name]=[x,y];
     draw();
   }
   function coords(event){
@@ -944,12 +1022,13 @@ const schemaGraph = (() => {
     const head=element('rect',{width:CW-2,height:HEADER-1,x:1,y:1,rx:7,class:'schema-node-head'},g);
     label(g,11,22,name,'schema-table-name');
     const flag=label(g,CW-10,22,'','schema-node-flag');flag.setAttribute('text-anchor','end');
+    const rows=element('g',{class:'schema-node-rows'},g);
     columns.forEach((c,i)=>{
       const y=HEADER+i*RH;
-      element('line',{x1:1,y1:y,x2:CW-1,y2:y,class:'schema-row-line'},g);
-      label(g,11,y+18,c.name,'schema-col-name');
-      const type=label(g,185,y+18,c.type,'schema-col-type');type.setAttribute('text-anchor','end');
-      const key=label(g,CW-10,y+18,c.pk?'PK':(c.ref||''),'schema-col-key');key.setAttribute('text-anchor','end');
+      element('line',{x1:1,y1:y,x2:CW-1,y2:y,class:'schema-row-line'},rows);
+      label(rows,11,y+18,c.name,'schema-col-name');
+      const type=label(rows,185,y+18,c.type,'schema-col-type');type.setAttribute('text-anchor','end');
+      const key=label(rows,CW-10,y+18,c.pk?'PK':(c.ref||''),'schema-col-key');key.setAttribute('text-anchor','end');
     });
     g.addEventListener('pointerdown',event=>{
       if(event.button!==0||drag)return;
@@ -969,7 +1048,7 @@ const schemaGraph = (() => {
       if(!delta)return;event.preventDefault();const step=event.shiftKey?30:10;
       move(name,positions[name][0]+delta[0]*step,positions[name][1]+delta[1]*step);
     });
-    nodes.set(name,{g,flag});
+    nodes.set(name,{g,flag,bg,rows});
   }
   function draw(){
     for(const [name,{g}] of nodes)g.setAttribute('transform',`translate(${positions[name].join(' ')})`);
@@ -982,24 +1061,104 @@ const schemaGraph = (() => {
       for(const [e,p] of [[a,from],[b,to]]){e.setAttribute('cx',p[0]);e.setAttribute('cy',p[1]);}
     }
   }
+  // The canvas always fills the viewport. The SVG viewBox acts as a camera:
+  // panning can work at every zoom, including when all six tables fit.
+  function dimensions(z=zoom){
+    const width=viewport.clientWidth;
+    if(width<=0)return null;
+    const height=Math.min(618,Math.max(180,Math.round(width*H/W)));
+    const fit=Math.min(width/W,height/H);
+    return {width,height,w:width/(fit*z),h:height/(fit*z)};
+  }
   function resize(){
     if(!open)return;
-    const fit=Math.min(1,Math.max(.70,(viewport.clientWidth-2)/W));
-    const scale=fit*zoom;
-    svg.style.width=`${Math.round(W*scale)}px`;svg.style.height=`${Math.round(H*scale)}px`;
+    const d=dimensions();if(!d)return;
+    // Keep every moved table reachable by extending the camera's pan range.
+    const minX=Math.min(0,...Object.values(positions).map(p=>p[0]));
+    const minY=Math.min(0,...Object.values(positions).map(p=>p[1]));
+    const maxX=Math.max(W,...Object.values(positions).map(p=>p[0]+CW));
+    const maxY=Math.max(H,...Object.entries(positions).map(([name,p])=>p[1]+height(name)));
+    centerX=Math.max(minX,Math.min(maxX,centerX));
+    centerY=Math.max(minY,Math.min(maxY,centerY));
+    view={x:centerX-d.w/2,y:centerY-d.h/2,w:d.w,h:d.h};
+    svg.style.width=d.width+'px';svg.style.height=d.height+'px';
+    svg.setAttribute('viewBox',[view.x,view.y,view.w,view.h].join(' '));
+    // Expand the vector pattern to cover the full camera, not only the tables.
+    grid.setAttribute('x',view.x);grid.setAttribute('y',view.y);
+    grid.setAttribute('width',view.w);grid.setAttribute('height',view.h);
     $('schemaZoomValue').textContent=Math.round(zoom*100)+'%';
     $('schemaZoomOut').disabled=zoom<=.75;
     $('schemaZoomIn').disabled=zoom>=2;
+    viewport.classList.add('can-pan');
   }
+  function changeZoom(next,x,y){
+    if(!open||!view||drag||pan)return;
+    next=Math.min(2,Math.max(.75,next));
+    if(next===zoom)return;
+    const r=svg.getBoundingClientRect(),d=dimensions(next);
+    if(!r.width||!r.height||!d)return;
+    const u=x==null ? .5:Math.max(0,Math.min(1,(x-r.left)/r.width));
+    const v=y==null ? .5:Math.max(0,Math.min(1,(y-r.top)/r.height));
+    const wx=view.x+u*view.w,wy=view.y+v*view.h;
+    centerX=wx+(.5-u)*d.w;centerY=wy+(.5-v)*d.h;
+    zoom=next;resize();
+  }
+  viewport.addEventListener('pointerdown',event=>{
+    if(event.defaultPrevented||event.button!==0||event.pointerType==='touch'||drag||pan||!open||!view)return;
+    const r=svg.getBoundingClientRect();
+    if(!r.width||!r.height||event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)return;
+    event.preventDefault();
+    pan={id:event.pointerId,x:event.clientX,y:event.clientY,cx:centerX,cy:centerY,sx:view.w/r.width,sy:view.h/r.height};
+    viewport.focus({preventScroll:true});
+    viewport.setPointerCapture(event.pointerId);viewport.classList.add('is-panning');
+  });
+  viewport.addEventListener('pointermove',event=>{
+    if(!pan||pan.id!==event.pointerId)return;
+    centerX=pan.cx+(pan.x-event.clientX)*pan.sx;
+    centerY=pan.cy+(pan.y-event.clientY)*pan.sy;
+    resize();
+  });
+  // Keyboard panning is separate from the arrow-key movement of focused tables.
+  viewport.addEventListener('keydown',event=>{
+    if(event.target!==viewport||!view||drag||pan)return;
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if(!delta)return;
+    event.preventDefault();const step=event.shiftKey?90:30;
+    centerX+=delta[0]*step;centerY+=delta[1]*step;resize();
+  });
+  const endPan=event=>{if(pan?.id===event.pointerId){pan=null;viewport.classList.remove('is-panning');}};
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,endPan);
+  // Plain wheel zooms only this graph. Ctrl/Command+wheel remains browser zoom.
+  viewport.addEventListener('wheel',event=>{
+    if(!open||event.ctrlKey||event.metaKey||!event.deltaY)return;
+    event.preventDefault();
+    if(drag||pan)return;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
+    const delta=event.deltaY*unit;
+    if(Math.sign(delta)!==Math.sign(wheelDelta))wheelDelta=0;
+    wheelDelta+=delta;
+    if(Math.abs(wheelDelta)<60)return;
+    changeZoom(zoom-Math.sign(wheelDelta)*.25,event.clientX,event.clientY);
+    wheelDelta=0;
+  },{passive:false});
+  viewport.addEventListener('pointerleave',()=>{wheelDelta=0;});
   function refresh(){
     const index=solved&&level<10?Math.max(0,level-1):level;
     const active=new Set(level===10?(verdictAccepted?[]:['employees','audit_events','incidents']):targets[index]||[]);
-    for(const [name,{g,flag}] of nodes){
-      g.classList.toggle('relevant',active.has(name));
-      flag.textContent=active.has(name)?localize('Relevant'):'';
-      g.setAttribute('aria-label',name+(active.has(name)?' — '+localize('Relevant'):'')+'. '+localize('Use arrow keys to move.'));
+    for(const [name,{g,flag,bg,rows}] of nodes){
+      const unlocked=isUnlocked(name);
+      g.classList.toggle('locked',!unlocked);
+      g.classList.toggle('relevant',unlocked&&active.has(name));
+      rows.style.display=unlocked?'':'none';
+      bg.setAttribute('height',height(name));
+      flag.textContent=unlocked?(active.has(name)?localize('Relevant'):''):localize('Locked');
+      g.setAttribute('aria-label',name+(unlocked?(active.has(name)?' — '+localize('Relevant'):''):' — '+localize('Locked'))+'. '+localize('Use arrow keys to move.'));
     }
-    for(const {link,g} of edges)g.classList.toggle('relevant',active.has(link.table)&&active.has(link.target));
+    for(const {link,g} of edges){
+      const visible=isUnlocked(link.table)&&isUnlocked(link.target);
+      g.style.display=visible?'':'none';
+      g.classList.toggle('relevant',visible&&active.has(link.table)&&active.has(link.target));
+    }
     $('schemaGraphMission').textContent=level===10?localize(verdictAccepted?'Case closed':'Final accusation'):localize('Mission')+' '+String(index+1).padStart(2,'0');
     viewport.setAttribute('aria-label',localize('Database relationship diagram'));
     for(const [id,key] of [['schemaZoomIn','Zoom in'],['schemaZoomOut','Zoom out']]){ $(id).setAttribute('aria-label',localize(key));$(id).title=localize(key); }
@@ -1014,10 +1173,10 @@ const schemaGraph = (() => {
     refresh();resize();
   }
   $('schemaToggle').onclick=()=>setOpen(!open);
-  $('schemaZoomIn').onclick=()=>{zoom=Math.min(2,zoom+.25);resize();};
-  $('schemaZoomOut').onclick=()=>{zoom=Math.max(.75,zoom-.25);resize();};
+  $('schemaZoomIn').onclick=()=>{changeZoom(zoom+.25);};
+  $('schemaZoomOut').onclick=()=>{changeZoom(zoom-.25);};
   $('schemaReset').onclick=()=>{
-    positions=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,v.slice()]));zoom=1;draw();resize();viewport.scrollTo(0,0);
+    positions=Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,v.slice()]));zoom=1;wheelDelta=0;centerX=W/2;centerY=H/2;draw();resize();
   };
   if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(viewport);
   else window.addEventListener('resize',resize);
@@ -1026,4 +1185,5 @@ const schemaGraph = (() => {
 })();
 
 initializeInterface();
+globalThis.BlackoutEffects?.init();
 start();

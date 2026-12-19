@@ -214,11 +214,32 @@ const tasks=[
     ]
   }
 ];
+// Evidence becomes available only when the corresponding investigation begins.
+// Every trial DB is seeded with unlocked tables only, not with hidden rows.
+const unlockAt={employees:1,incidents:2,logins:4,access_rights:7,interviews:8,audit_events:9};
+const unlockedNames=n=>names.filter(name=>unlockAt[name]<=Math.min(n+1,10));
+const parts=seed.split(/(?=^CREATE TABLE )/m);
+const prelude=parts.shift();
+const tableSeeds=parts.map(sql=>{
+ const name=/^CREATE TABLE ([a-z_]+)\(/.exec(sql)?.[1];
+ if(!name||!names.includes(name))throw Error('Invalid evidence seed.');
+ return {name,sql};
+});
+if(new Set(tableSeeds.map(b=>b.name)).size!==names.length||tableSeeds.length!==names.length)throw Error('Incomplete evidence seed.');
 let SQL,level=0,ready=false;
-function fresh(n){const d=new SQL.Database();d.run(seed);for(let i=0;i<n;i++)if(tasks[i].write)d.run(tasks[i].sql);return d;}
-function snapshot(d){return names.map(n=>[n,d.exec('SELECT * FROM '+n+' ORDER BY id')[0]||null]);}
-function view(d){const result={};for(const n of names){const r=d.exec('SELECT * FROM '+n+' ORDER BY id')[0];result[n]=r||{columns:d.exec('PRAGMA table_info('+n+')')[0].values.map(x=>x[1]),values:[]};}return result;}
-function signature(d){return JSON.stringify([d.exec("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name"),snapshot(d)]);}
+function fresh(n){
+ const d=new SQL.Database();
+ try{
+  d.run(prelude);
+  const allowed=new Set(unlockedNames(n));
+  for(const block of tableSeeds)if(allowed.has(block.name))d.run(block.sql);
+  for(let i=0;i<n;i++)if(tasks[i].write)d.run(tasks[i].sql);
+  return d;
+ }catch(e){d.close();throw e;}
+}
+function snapshot(d,n){return unlockedNames(n).map(name=>[name,d.exec('SELECT * FROM '+name+' ORDER BY id')[0]||null]);}
+function view(d,n){const result={};for(const name of unlockedNames(n)){const r=d.exec('SELECT * FROM '+name+' ORDER BY id')[0];result[name]=r||{columns:d.exec('PRAGMA table_info('+name+')')[0].values.map(x=>x[1]),values:[]};}return result;}
+function signature(d,n){return JSON.stringify([d.exec("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name"),snapshot(d,n)]);}
 function normalized(r,ordered){if(!r)return null;const rows=r.values.map(row=>JSON.stringify(row));if(!ordered)rows.sort();return JSON.stringify([r.columns.length,rows]);}
 function executeOne(d,query,write){
  // The statement is executed only against a disposable, browser-local database.
@@ -245,17 +266,22 @@ self.onmessage=async({data})=>{
   if(data.type==='init'){
    if(!Number.isInteger(data.level)||data.level<0||data.level>10)throw Error('Invalid mission.');
    SQL=SQL||await initSqlJs({locateFile:f=>f});level=data.level;ready=true;d=fresh(level);
-   postMessage({type:'ready',mission:tasks[level]||null,journal:tasks.map(t=>t.title),tables:view(d)});return;
+   postMessage({type:'ready',mission:tasks[level]||null,journal:tasks.map(t=>t.title),tables:view(d,level),newlyUnlocked:names.filter(name=>unlockAt[name]===level+1)});return;
   }
   if(data.type!=='run'||!ready||level>=10)return;
   if(typeof data.query!=='string'||!data.query.trim()||data.query.length>10000)throw Error('Enter a SQL statement of at most 10,000 characters.');
   const task=tasks[level];d=fresh(level);reference=fresh(level);
   const result=executeOne(d,data.query,task.write);
   let passed,changed=0;
-  if(task.write){changed=d.getRowsModified();reference.run(task.sql);passed=signature(d)===signature(reference)&&changed>0;}
-  else{passed=normalized(result,task.ordered)===normalized(reference.exec(task.sql)[0],task.ordered)&&signature(d)===signature(reference);}
+  if(task.write){changed=d.getRowsModified();reference.run(task.sql);passed=signature(d,level)===signature(reference,level)&&changed>0;}
+  else{passed=normalized(result,task.ordered)===normalized(reference.exec(task.sql)[0],task.ordered)&&signature(d,level)===signature(reference,level);}
   if(task.write&&!passed){reference.close();reference=fresh(level);}
-  postMessage({type:'result',passed,result,changed,write:!!task.write,tables:view(passed&&task.write?d:reference)});
- }catch(e){postMessage({type:'error',message:String(e.message||e)});}
+  postMessage({type:'result',passed,result,changed,write:!!task.write,tables:view(passed&&task.write?d:reference,level)});
+ }catch(e){
+  const original=String(e.message||e);
+  const missing=/no such table:\s*(?:main\.)?([a-z_]+)/i.exec(original)?.[1]?.toLowerCase();
+  const locked=missing&&names.includes(missing)&&!unlockedNames(level).includes(missing);
+  postMessage({type:'error',message:locked?'The '+missing+' table is locked. Continue the investigation to unlock it.':original});
+ }
  finally{if(d)d.close();if(reference)reference.close();}
 };

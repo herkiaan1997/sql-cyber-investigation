@@ -21,11 +21,13 @@ async function run(query){return send({type:'run',query});}
 (async()=>{
 assert.equal(tasks.length,10);
 assert(tasks.every(t=>!t.write));
+const full=await initLevel(10);
 const initial=await initLevel(0);
-assert.deepEqual(Object.keys(initial.tables),Object.keys(counts));
-for(const [n,c] of Object.entries(counts))assert.equal(initial.tables[n].values.length,c,n);
-assert.deepEqual(initial.tables.interviews.values.map(r=>r[3]),["Routine backup test", "Network inspection", "Disk warning", "My account was used, but I was away from the terminal. Account ID 3.", "The terminal audit checks badges independently: verified = 1 confirms the operator; actor_id is not account_id.", "The terminal showed a payment_override action during incident 12.", "I opened an ordinary report.", "I reviewed an invoice.", "I checked a scheduled job.", "Access review finished", "Invoice corrected", "Old login lock"]);
-assert.deepEqual(initial.tables.incidents.values.map(r=>r[3]),["Printer queue stuck", "Expired token", "Planned backup test", "Mail delivery delayed", "Scheduled sync", "Approved reset", "Switch diagnostics", "Lost badge replaced", "Slow report", "backup disk capacity", "Practice alert", "backup disabled; external session 203.0.113.77 at 05:52", "Routine permission review", "Earlier corrected invoice", "Old login failure"]);
+assert.deepEqual(Object.keys(initial.tables),["employees"]);
+assert.deepEqual(Object.keys(full.tables),Object.keys(counts));
+for(const [n,c] of Object.entries(counts))assert.equal(full.tables[n].values.length,c,n);
+assert.deepEqual(full.tables.interviews.values.map(r=>r[3]),["Routine backup test", "Network inspection", "Disk warning", "My account was used, but I was away from the terminal. Account ID 3.", "The terminal audit checks badges independently: verified = 1 confirms the operator; actor_id is not account_id.", "The terminal showed a payment_override action during incident 12.", "I opened an ordinary report.", "I reviewed an invoice.", "I checked a scheduled job.", "Access review finished", "Invoice corrected", "Old login lock"]);
+assert.deepEqual(full.tables.incidents.values.map(r=>r[3]),["Printer queue stuck", "Expired token", "Planned backup test", "Mail delivery delayed", "Scheduled sync", "Approved reset", "Switch diagnostics", "Lost badge replaced", "Slow report", "backup disk capacity", "Practice alert", "backup disabled; external session 203.0.113.77 at 05:52", "Routine permission review", "Earlier corrected invoice", "Old login failure"]);
 // Check the actual SQLite schema using the exact same SQL.js/WASM files as the website.
 const SQL=await init({wasmBinary:fs.readFileSync(path.join(root,'sql-wasm.wasm'))});
 const d=new SQL.Database(); d.run(vm.runInContext('seed',ctx));
@@ -37,11 +39,32 @@ for(const [name,columns] of Object.entries(graph.columns)){
  assert.deepEqual(links.map(x=>`${x[3]}:${x[2]}.${x[4]}`).sort(),graph.links.filter(x=>x.table===name).map(x=>`${x.column}:${x.target}.${x.targetColumn}`).sort());
 }
 d.close();
+const unlockMission={employees:1,incidents:2,logins:4,access_rights:7,interviews:8,audit_events:9};
 for(let i=0;i<tasks.length;i++){
- const ready=await initLevel(i); assert.equal(ready.mission.title,tasks[i].title); assert.deepEqual(ready.tables,initial.tables);
+ const ready=await initLevel(i); assert.equal(ready.mission.title,tasks[i].title);
+ const allowed=Object.keys(counts).filter(n=>unlockMission[n]<=i+1);
+ const locked=Object.keys(counts).filter(n=>!allowed.includes(n));
+ assert.deepEqual(Object.keys(ready.tables),allowed);
+ assert.deepEqual(ready.tables,Object.fromEntries(allowed.map(n=>[n,full.tables[n]])));
+ assert.deepEqual(ready.newlyUnlocked,Object.keys(counts).filter(n=>unlockMission[n]===i+1));
+ const catalog=await run("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;");
+ assert.equal(catalog.type,'result');
+ assert.deepEqual(catalog.result.values.map(r=>r[0]),allowed.slice().sort());
+ for(const n of locked){
+  for(const sql of ['SELECT * FROM '+n+';', 'SELECT * FROM main."'+n+'";','WITH clue AS (SELECT * FROM '+n+') SELECT * FROM clue;', 'SELECT * FROM employees JOIN '+n+' ON 1=1;']){
+   const blocked=await run(sql); assert.equal(blocked.type,'error',sql); assert.match(blocked.message,/locked/i);
+  }
+  const metadata=await run("SELECT name FROM pragma_table_info('"+n+"');");
+  assert.equal(metadata.type,'result');assert.deepEqual(metadata.result.values,[]);
+ }
+ for(const n of allowed){
+  const read=await run('SELECT * FROM '+n+';');
+  assert.equal(read.type,'result');assert.equal(read.result.values.length,counts[n]);
+ }
+
  let r=await run('SELECT 0;'); assert.equal(r.type,'result',JSON.stringify(r)); assert.equal(r.passed,false); assert.deepEqual(r.tables,ready.tables);
  r=await run(tasks[i].sql);assert.equal(r.type,'result',JSON.stringify(r));assert.equal(r.passed,true,JSON.stringify(r));
- assert.equal(rowSignature(r.result),rowSignature(expected[i]),'Unexpected mission result '+(i+1));assert.deepEqual(r.tables,initial.tables);
+ assert.equal(rowSignature(r.result),rowSignature(expected[i]),'Unexpected mission result '+(i+1));assert.deepEqual(r.tables,ready.tables);
  console.log('PASS mission '+(i+1)+': exact expected rows, wrong result rejected, evidence unchanged');
 }
 for(const [i,q] of Object.entries({"5": "SELECT e.name,l.ip,l.event_time FROM logins l JOIN employees e ON l.employee_id=e.id;", "6": "SELECT e.name,a.resource,a.approved FROM access_rights a JOIN employees e ON a.employee_id=e.id WHERE a.resource='finance_admin';", "7": "SELECT employees.name,interviews.statement FROM interviews JOIN employees ON interviews.employee_id=employees.id WHERE interviews.incident_id=12 AND interviews.statement LIKE '%terminal%';", "8": "SELECT audit_events.id,audit_events.account_id,audit_events.actor_id,audit_events.action,audit_events.event_time,incidents.title FROM audit_events JOIN incidents ON audit_events.incident_id=incidents.id WHERE audit_events.incident_id=12 AND audit_events.account_id=3 AND audit_events.verified=1;", "9": "SELECT e.name, e.department, a.action, i.title FROM employees AS e JOIN audit_events AS a ON e.id = a.actor_id JOIN incidents AS i ON a.incident_id = i.id WHERE a.incident_id = 12 AND a.account_id = 3 AND a.verified = 1 AND a.action = 'payment_override';"})){ await initLevel(Number(i)); const alt=await run(q); assert.equal(alt.passed,true,JSON.stringify(alt)); assert.equal(rowSignature(alt.result),rowSignature(expected[i])); console.log("PASS equivalent query mission "+(Number(i)+1)); }
@@ -53,9 +76,9 @@ r=await run('INSERT INTO employees VALUES (99,\'Example\',\'IT\',\'active\');');
 r=await run('SELECT * FROM employees ORDER BY name DESC;');assert.equal(r.passed,true);assert.deepEqual(r.tables,initial.tables);
 await initLevel(9);r=await run(tasks[9].sql);assert.equal(r.result.values.length,1);
 assert.deepEqual(r.result.values,expected[9].values);
-r=await initLevel(10);assert.equal(r.mission,null);assert.deepEqual(r.tables,initial.tables);
+r=await initLevel(10);assert.equal(r.mission,null);assert.deepEqual(r.tables,full.tables);
 r=await initLevel(0);assert.deepEqual(r.tables,initial.tables);
-console.log('PASS: 232 records, 6 tables, all declared FK relations, exact final evidence, read-only guard, alternate sort and restart');
+console.log('PASS: progressive SQLite schema, locked SQL queries, cumulative unlocks, 232 total records, exact final evidence and restart relocks');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
 
