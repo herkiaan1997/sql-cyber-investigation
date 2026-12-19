@@ -18,6 +18,16 @@ This file distinguishes the development work completed before the GitHub reposit
 - Issue #1: initial project README and documented development history.
 - Existing V2.5.8 remains the deployed-game starting point; no new game release is claimed by this documentation change.
 
+## 2026-12-19 - V2.5.8 source code import
+
+- Issue #3 / PR #4: imported the original HTML and CSS.
+- Issue #5: imported the JavaScript game engine, Web Worker, SQL.js runtime, WebAssembly and MIT license.
+- Added the original automated test suite.
+- Verified all 10 missions, alternative queries, database integrity and restart behavior.
+- Confirmed SQLite version 3.45.2.
+- Executed automated tests using Node.js v24.19.0.
+- Preserved the existing V2.5.8 game without deploying changes to the live website.
+
 ## Prior development (before GitHub)
 
 ### V2.5.8 — English learning edition

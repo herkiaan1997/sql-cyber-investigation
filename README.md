@@ -8,7 +8,7 @@
 
 The existing English-language V2.5.8 game is the starting point for this school project. It was developed before this GitHub repository was created. Its documented development history is in [CHANGELOG.md](CHANGELOG.md). The repository was initialized on 19 December 2026 with AGENTS.md as its only first-commit file.
 
-This documentation is the initial project foundation (issue #1). Source code import, the remaining mandatory SQL features, autocomplete and final playthrough evidence are subsequent, separate tasks. Do not treat this initial README as confirmation that all school requirements are already met.
+The V2.5.8 interface and SQL engine have been imported and tested. The remaining mandatory SQL features, autocomplete and final playthrough evidence are subsequent tasks. The school requirements are not yet fully met.
 
 ## About the game
 
@@ -41,7 +41,7 @@ The current game contains ten missions, six evidence tables, 232 fictional recor
 | Nginx / VPS | Hosting the game on the author's own domain |
 | Git / GitHub | Source control, issues, working branches and documentation |
 
-**Database system:** SQLite via SQL.js/WebAssembly. The exact SQLite version has not yet been verified from the deployed runtime. It will be recorded here after executing `SELECT sqlite_version();` on that runtime. SQL.js version and license will also be recorded after inspecting the actual distributed files.
+**Database system:** SQLite via SQL.js/WebAssembly. SQLite version: **3.45.2**, verified on 19 December 2026 by executing `SELECT sqlite_version();` against the imported WebAssembly runtime. SQL.js uses the MIT license (see [LICENSE-sql.js](LICENSE-sql.js)). The exact SQL.js package version remains unverified.
 
 Player SQL is not sent to the VPS's MariaDB database. Evidence is fictional, and progress and notes are stored locally in the browser.
 
@@ -85,3 +85,24 @@ Current mandatory feature coverage: **8 of 18** on the normal V2.5.8 path. Plann
 Read [AGENTS.md](AGENTS.md) before making changes. Use issues with acceptance criteria, check for duplicates, develop on separate branches, review and approve work before merging one commit to main, then push, close the issue and delete its branch. Do not rewrite or invent the historical development record.
 
 The complete playable release, screenshots and updated learning guide will be added as their related tasks are completed.
+
+## Automated testing
+
+The original V2.5.8 test suite is included in the repository.
+
+Run with Node.js:
+
+    node study-tests.cjs
+
+Verified on 19 December 2026 using Node.js v24.19.0 and SQLite 3.45.2.
+
+- All 10 missions: PASS
+- Alternative SQL queries: PASS
+- Incorrect results rejected: PASS
+- 232 records and 6 tables: PASS
+- Foreign key relationships: PASS
+- Read-only evidence protection: PASS
+- Final evidence and restart: PASS
+- Raw SQL result display: PASS
+
+These automated tests cover the original V2.5.8 game engine. A complete browser playthrough of the final V3.0 edition will be performed separately.
