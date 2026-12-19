@@ -86,3 +86,8 @@ This file distinguishes the development work completed before the GitHub reposit
 
 ### V2.4.5 and earlier
 - Built the original browser-based SQL investigation and iterated on loading, evidence tables, mission progression, language, layout and error handling.
+
+## 2026-12-19 - SQL Autocomplete (Issue #7)
+- Added optional SQL keyword suggestions with keyboard and mouse controls.
+- Improved suggestions to work independently of query position, while prioritizing relevant keywords.
+- Added automated autocomplete tests.

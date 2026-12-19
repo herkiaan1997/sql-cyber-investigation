@@ -8,6 +8,8 @@
 <title>Operation: Silent Ledger | SQL Cyber Investigation</title>
 <link href="investigation-v258-study.css" rel="stylesheet"/>
 <script defer="" src="investigation-v258-study.js"></script>
+<link href="sql-autocomplete.css" rel="stylesheet"/>
+<script defer src="sql-autocomplete.js"></script>
 </head>
 <body>
 <header class="topbar">
@@ -101,6 +103,11 @@
 <pre aria-hidden="true" id="queryHighlight"><span class="tok-comment">-- Example: SELECT * FROM employees;</span></pre>
 <textarea autocapitalize="off" autocomplete="off" data-gramm="false" data-gramm_editor="false" id="query" maxlength="10000" placeholder="-- Example: SELECT * FROM employees;" spellcheck="false"></textarea>
 </div>
+<div id="sqlSuggestions" hidden>
+  <div id="sqlSuggestionChoices" role="group" aria-label="SQL keyword suggestions"></div>
+  <span class="sql-suggestion-help">↑ ↓ Select · Enter / Tab Accept · Esc Dismiss</span>
+</div>
+<span id="sqlSuggestionStatus" class="sr-only" aria-live="polite"></span>
 <div class="editor-meta"><span><span data-ui-source="SQLite · local training database">SQLite · local training database</span></span><span><span data-ui-source="One SQL statement at a time">One SQL statement at a time</span></span></div>
 <p aria-live="polite" class="message notice" id="message" role="status">Connecting to the training database…</p>
 <button hidden="" id="reconnectBtn"><span data-ui-source="Reconnect database">Reconnect database</span></button>
@@ -149,7 +156,7 @@
 <div class="schema-controls"><button type="button" id="schemaZoomOut" aria-label="Zoom out" title="Zoom out">−</button><span id="schemaZoomValue">100%</span><button type="button" id="schemaZoomIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="schemaReset" data-ui-source="Reset view">Reset view</button></div></div>
 <div class="schema-legend"><span><i class="schema-swatch" aria-hidden="true"></i><b data-ui-source="Relevant to this mission">Relevant to this mission</b></span><span><i class="schema-line-key" aria-hidden="true"></i><span data-ui-source="FK: declared foreign key">FK: declared foreign key</span></span><span><i class="schema-line-key logical" aria-hidden="true"></i><span data-ui-source="REF: logical relationship">REF: logical relationship</span></span><span data-ui-source="PK: primary key">PK: primary key</span></div>
 <div id="schemaViewport" tabindex="0" role="region" aria-label="Database relationship diagram"><svg id="schemaSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="group" aria-labelledby="schemaGraphTitle"></svg></div>
-<p class="schema-help" data-ui-source="Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.">Drag table headers or use arrow keys to move tables. Scroll to explore; use + and − to zoom. Click a table button to return to its records.</p>
+<p class="schema-help" data-ui-source="Drag the background to pan; use the mouse wheel or + and − to zoom. Drag table headers or use arrow keys to move tables. Click a table button to view its records.">Drag the background to pan; use the mouse wheel or + and − to zoom. Drag table headers or use arrow keys to move tables. Click a table button to view its records.</p>
 </section>
 </div>
 </section>

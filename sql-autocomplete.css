@@ -1,0 +1,6 @@
+#sqlSuggestions[hidden]{display:none}
+#sqlSuggestions{display:grid;gap:6px;padding:8px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text)}
+#sqlSuggestionChoices{display:flex;flex-wrap:wrap;gap:6px}
+#sqlSuggestionChoices button{font:700 .88rem Consolas,monospace;padding:7px 10px;background:var(--editor);color:var(--text);border:1px solid var(--line);border-radius:5px;text-align:left;min-height:34px}
+#sqlSuggestionChoices button.selected,#sqlSuggestionChoices button:hover{background:var(--read-select);border-color:var(--focus);color:var(--text);outline:1px solid var(--focus)}
+.sql-suggestion-help{font-size:.75rem;color:var(--muted)}
