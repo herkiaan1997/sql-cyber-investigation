@@ -10,11 +10,11 @@
 
 An English-language SQL learning game developed for VIKK / TAK26.
 
-V3.1 preserves the V3.0 interface, graph, autocomplete and sound system, and extends the investigation to 15 missions. V3.0.0 is the previous stable release. V3.1.0 production deployment remains pending.
+V3.1 preserves the V3.0 interface, graph, autocomplete and sound system, and extends the investigation to 15 missions. V3.0.0 is the previous stable release. V3.1.0 is released and deployed on herkiaan.com.
 
 The original 232 source evidence rows remain protected. The seventh table, case_evidence, is a separate working register that can be changed in designated missions.
 
-The reference solutions now cover all 18 mandatory SQL features. The project owner confirmed successful completion of all 15 missions. Final submission screenshots remain a separate task.
+The reference solutions now cover all 18 mandatory SQL features. The project owner confirmed successful completion of all 15 missions. See the [documented gameplay walkthrough](docs/screenshots/README.md) with 11 chronological screenshots and explanations. Warning: contains story spoilers.
 
 See [CHANGELOG.md](CHANGELOG.md) for the development history.
 
@@ -33,11 +33,11 @@ Extract all files to one directory. Start a local HTTP server from that director
 python -m http.server 8766 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8766/ in a browser. No extra SQL runtime download is required. Stop the server with Ctrl+C. This test candidate uses its own browser progress and notes.
+Open http://127.0.0.1:8766/ in a browser. No extra SQL runtime download is required. Stop the server with Ctrl+C. Game progress and notes are stored locally in the browser.
 
 ## How to play (V3.1.0)
 
-1. Open the local test game in a web browser.
+1. Open the public game or locally hosted version in a web browser.
 2. Read **MISSION BRIEF** and **Your assignment**.
 3. Open **EVIDENCE DATABASE** and inspect table names, columns and meanings. **Graph View** shows primary and foreign key relationships; **Table View** shows records.
 4. Type one SQL statement into **SQL Query Editor**, then select **RUN SQL** (or Ctrl/Cmd + Enter).
@@ -134,7 +134,7 @@ The following table maps all 18 mandatory features to their reference solutions.
 
 Read [AGENTS.md](AGENTS.md) before making changes. Use issues with acceptance criteria, check for duplicates, develop on separate branches, review and approve work before merging one commit to main, then push, close the issue and delete its branch. Do not rewrite or invent the historical development record.
 
-The self-contained V3.1 package has been tested by the project owner. The confirmed V3.1 GitHub release, actual playthrough screenshots and live deployment remain separate tasks.
+The self-contained V3.1 package has been tested by the project owner. V3.1.0 has been released on GitHub, deployed to the VPS and successfully played through by the project owner.
 
 ## Automated testing
 
