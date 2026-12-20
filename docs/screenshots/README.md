@@ -71,4 +71,3 @@ Parandatud SQL-päring ühendab kinnitatud tõendi, auditi, töötaja ja intside
 Mäng kinnitab õiget lõppvastust ja kõigi 15 missiooni lõpetamist. Uurimine lõpeb kell 07:15.
 
 ![Mängu lõpp – juhtum lahendatud](Kuvatõmmis11.png)
-
